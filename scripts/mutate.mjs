@@ -145,6 +145,42 @@ export const MUTATIONS = [
     replace: "    const held = [...st.alive.keys(), ...last.erased.slice(0, 1)].sort();",
     owner: CLAIM('the key tree: the held secrets follow'),
   },
+  // ── Review fixes, 31 Dec 2026 (docs/review-2026-12-31.md) ──────────────────
+  {
+    id: 'M17', what: 'KE1: the receiver never steps its state forward (it keeps State 0 for ever)',
+    file: 'src/fs/receiver.ts',
+    anchor: '    this.#state = next(this.#state);',
+    replace: '    this.#state = this.#state.slice();',
+    owner: CLAIM('forward-secure decryption: node:crypto walks the stolen state forward'),
+  },
+  {
+    id: 'M18', what: 'KE1: the receiver opens mail from a later period before that period begins',
+    file: 'src/fs/receiver.ts',
+    anchor: '    if (c.period > this.#period) return { plaintext: null, refusal: RECEIVER_REFUSAL.notYet(c.period, this.#period), keysTried: 0 };\n',
+    replace: '',
+    owner: UNIT('FAIL-CLOSED: the receiver refuses mail from a later period'),
+  },
+  {
+    id: 'M19', what: 'KE3: a retired key still tries to sign (no retirement check)',
+    file: 'src/fs/tree.ts',
+    anchor: '  if (state.retired) throw new Error(TREE_REFUSAL.retired);\n',
+    replace: '',
+    owner: CLAIM('the key tree FAIL-CLOSED: the last period still signs'),
+  },
+  {
+    id: 'M20', what: 'KE3: retiring keeps the secrets it should erase',
+    file: 'src/fs/tree.ts',
+    anchor: '  state.alive.clear();\n',
+    replace: '',
+    owner: CLAIM('the key tree FAIL-CLOSED: the last period still signs'),
+  },
+  {
+    id: 'M21', what: 'KE3: a retired key still moves to its next period',
+    file: 'src/fs/tree.ts',
+    anchor: '  if (state.retired) throw new RangeError(TREE_REFUSAL.retired);\n  if (state.period >= T - 1)',
+    replace: '  if (state.period >= T - 1)',
+    owner: UNIT('FAIL-CLOSED: a retired key refuses to sign, to update'),
+  },
 ];
 
 // Vitest colours its summary even through a pipe, and the colour codes sit between

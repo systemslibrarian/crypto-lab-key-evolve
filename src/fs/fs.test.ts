@@ -1,4 +1,4 @@
-import { createPublicKey, verify as nodeVerify, createHmac, hkdfSync, createHash } from 'node:crypto';
+import { createPublicKey, createPrivateKey, verify as nodeVerify, createHmac, hkdfSync, createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
@@ -8,9 +8,11 @@ import vectors from './rfc8032-vectors.json';
 import { fromHex, hexOf, parseHex } from './bytes';
 import { publicOf, sign, verify } from './ed25519';
 import {
-  aliveCoversOnlyFuture, certBytes, keyGen, leafLabel, msgBytes, signNow, snapshot, update,
+  aliveCoversOnlyFuture, certBytes, keyGen, leafLabel, msgBytes, retire, signNow, snapshot, TREE_REFUSAL, update,
   verifyBound, verifyUnbound, type Signature,
 } from './tree';
+import { Receiver, RECEIVER_REFUSAL } from './receiver';
+import { decryptRun, ENC_NOTES } from './scenarios';
 import { thiefSign } from './thief';
 import { next, out, stateAt } from './fsprg';
 import { decryptWith, encryptTo, publicKeys, secretsFrom } from './encrypt';
@@ -246,5 +248,106 @@ describe('Forward-secure generator and decryption (acceptance value I)', () => {
   it('parses hex strictly', () => {
     expect(parseHex('0aFF')).toEqual(Uint8Array.of(10, 255));
     for (const bad of ['0', 'zz', 'a b', 5, null]) expect(parseHex(bad)).toBeNull();
+  });
+});
+
+describe('The sequential receiver (review KE1): one state at a time', () => {
+  // The instructor's oracle, kept here in the test: the seeded source's first draw is State_0 =
+  // SHA-256(label ‖ 00000000), and node:crypto's HMAC walks the chain. The receiver never shows State_0.
+  const label = 'key-evolve receiver';
+  const s0 = createHash('sha256').update(Buffer.concat([Buffer.from(label), Buffer.from([0, 0, 0, 0])])).digest();
+  const chain: Buffer[] = [s0];
+  for (let i = 1; i < 8; i++) chain.push(createHmac('sha256', chain[i - 1]).update(Buffer.from([0])).digest());
+  const X_PKCS8 = Buffer.from('302e020100300506032b656e04220420', 'hex');
+  const xPub = (state: Buffer): string => {
+    const outI = createHmac('sha256', state).update(Buffer.from([1])).digest();
+    return createPublicKey(createPrivateKey({ key: Buffer.concat([X_PKCS8, outI]), format: 'der', type: 'pkcs8' })).export({ format: 'der', type: 'spki' }).subarray(12).toString('hex');
+  };
+  it('the state boundary: in every period the receiver holds exactly one 32-byte state — node:crypto’s State_i — and never an earlier one', () => {
+    const r = Receiver.create(seededBytes(label));
+    expect(r.publicKeys.map((p) => hexOf(p))).toEqual(chain.map(xPub));
+    for (let i = 0; i < 8; i++) {
+      expect(r.period).toBe(i);
+      const held = r.held();
+      expect(held).toHaveLength(1);
+      expect(held[0].length).toBe(32);
+      expect(hexOf(held[0])).toBe(chain[i].toString('hex'));
+      for (let j = 0; j < i; j++) expect(hexOf(held[0])).not.toBe(chain[j].toString('hex'));
+      // What a break-in copies is a copy: changing it changes nothing the receiver holds.
+      const stolen = r.expose();
+      stolen.fill(0);
+      expect(hexOf(r.held()[0])).toBe(chain[i].toString('hex'));
+      if (i < 7) r.update();
+    }
+  });
+  it('FAIL-CLOSED: the receiver refuses mail from a later period, cannot open earlier mail with any of the keys its state produces, and cannot move past the last period', async () => {
+    const r = Receiver.create(seededBytes(label));
+    const rand = seededBytes('receiver mail');
+    const cts = [];
+    for (let i = 0; i < 8; i++) cts.push(await encryptTo(r.publicKeys, i, new TextEncoder().encode(ENC_NOTES[i]), rand));
+    expect(new TextDecoder().decode((await r.open(cts[0])).plaintext!)).toBe(ENC_NOTES[0]);
+    for (let i = 0; i < 3; i++) r.update();
+    const early = await r.open(cts[5]);
+    expect(early).toEqual({ plaintext: null, refusal: RECEIVER_REFUSAL.notYet(5, 3), keysTried: 0 });
+    const past = await r.open(cts[1]);
+    // From State_3 the receiver can make the keys of periods 3 … 7: five keys, none of which opens period 1.
+    expect(past).toEqual({ plaintext: null, refusal: RECEIVER_REFUSAL.past(1, 3, 5), keysTried: 5 });
+    expect(new TextDecoder().decode((await r.open(cts[3])).plaintext!)).toBe(ENC_NOTES[3]);
+    for (let i = 3; i < 7; i++) r.update();
+    expect(() => r.update()).toThrow(RECEIVER_REFUSAL.usedUp(7));
+    expect(r.period).toBe(7);
+  });
+  it('exhibit 03 is built from the receiver: each note read in its own period, one state held throughout; at a break-in at 3 the receiver opens only note 3 of those sent, and the thief notes 3 to 7', async () => {
+    const d = await decryptRun(3, seededBytes(label));
+    expect(d.heldPerPeriod).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+    expect(d.stolenState).toBe(chain[3].toString('hex'));
+    expect(d.publicKeys).toEqual(chain.map(xPub));
+    expect(d.rows.map((x) => x.receiverThen)).toEqual(ENC_NOTES);
+    expect(d.rows.map((x) => x.sentByBreakIn)).toEqual([true, true, true, true, false, false, false, false]);
+    expect(d.rows.map((x) => x.receiverAtBreakIn)).toEqual([null, null, null, ENC_NOTES[3], null, null, null, null]);
+    expect(d.rows.slice(0, 3).map((x) => x.receiverAtBreakInRefusal)).toEqual([0, 1, 2].map((p) => RECEIVER_REFUSAL.past(p, 3, 5)));
+    expect(d.rows.map((x) => x.thief)).toEqual([null, null, null, ...ENC_NOTES.slice(3)]);
+  });
+});
+
+describe('The key’s last period and retirement (review KE3)', () => {
+  it('the final period still signs, the key cannot move on, and retiring erases the final leaf', () => {
+    const rand = seededBytes('retire');
+    const st = keyGen(4, rand);
+    for (let i = 0; i < 15; i++) update(st, rand);
+    expect(st.period).toBe(15);
+    expect([...st.alive.keys()]).toEqual(['1111']);
+    const last = signNow(st, hello);
+    expect(verifyBound(st.root, 4, last, hello).ok).toBe(true);
+    expect(() => update(st, rand)).toThrow(TREE_REFUSAL.usedUp(15));
+    expect(retire(st)).toEqual(['1111']);
+    expect(st.alive.size).toBe(0);
+    expect(st.retired).toBe(true);
+    // Retiring erases secrets; it does not revoke: the period-15 signature still verifies.
+    expect(verifyBound(st.root, 4, last, hello).ok).toBe(true);
+  });
+  it('FAIL-CLOSED: a retired key refuses to sign, to update and to retire again, and a thief who copies it holds nothing', () => {
+    const rand = seededBytes('retire early');
+    const st = keyGen(4, rand);
+    for (let i = 0; i < 6; i++) update(st, rand);
+    // At period 6 = 0110 the signer holds the leaf 0110, the right children 0111 and 1.
+    expect(retire(st)).toEqual(['0110', '0111', '1']);
+    expect(() => signNow(st, hello)).toThrow(TREE_REFUSAL.retired);
+    expect(() => update(st, rand)).toThrow(TREE_REFUSAL.retired);
+    expect(() => retire(st)).toThrow(TREE_REFUSAL.retired);
+    expect(snapshot(st).alive.size).toBe(0);
+  });
+  it('rollback: a backup of period 3’s state, restored at period 10, signs for period 5 and the verifier accepts — a persistent, forward-only period counter is a deployment requirement', () => {
+    const rand = seededBytes('rollback');
+    const st = keyGen(4, rand);
+    for (let i = 0; i < 3; i++) update(st, rand);
+    const backup = snapshot(st);
+    for (let i = 3; i < 10; i++) update(st, rand);
+    // The live signer cannot sign for period 5; the restored backup can, and nothing in the signature tells them apart.
+    expect(verifyBound(st.root, 4, thiefSign([snapshot(st)], 5, hello, rand).sig, hello).ok).toBe(false);
+    for (let i = 3; i < 5; i++) update(backup, rand);
+    const replayed = signNow(backup, hello);
+    expect(replayed.period).toBe(5);
+    expect(verifyBound(st.root, 4, replayed, hello).ok).toBe(true);
   });
 });

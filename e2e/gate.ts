@@ -669,6 +669,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#tr-next')).toBeDisabled();
   await expect(page.locator('#tr-sig-out .verdict[data-verdict="valid"]')).toHaveCount(1);
   await scanAt('Tree: the last period, a period-0 signature still valid, Next disabled');
+  await page.locator('#tr-retire').click();
+  await page.locator('#tr-sign').click();
+  await expect(page.locator('#tr-sign-msg .verdict[data-verdict="retired-refused"]')).toHaveCount(1);
+  await scanAt('Tree: retired, a signature refused');
 
   // ── Forward-secure decryption ───────────────────────────────────────────
   await openTab(page, /Forward-secure decryption/, '#panel-decrypt');

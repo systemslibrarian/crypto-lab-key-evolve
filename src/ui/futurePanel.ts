@@ -1,7 +1,7 @@
 import { FUTURE_BREAK_IN, FUTURE_TARGET, PAST_TARGET, futureRun } from '../fs/scenarios';
 import { DEFAULT_BYTES } from '../rng';
 import { checkList } from './checks';
-import { h, panelIntro, rawData, threatModel, verdict } from './dom';
+import { h, note, panelIntro, rawData, threatModel, verdict } from './dom';
 
 export const NEGATIVE_CLAIM =
   'Forward security on this page protects only the periods before the break-in. A thief holding the state from period i signs for period i and every later period, and those signatures pass every check the verifier makes — the scheme has no way to tell them from the owner’s until the public key is revoked.';
@@ -43,12 +43,13 @@ export function renderFuturePanel(root: HTMLElement): void {
     ),
     h('div', { class: 'action-row' }, run),
     out,
+    note('caveat', 'A period is a label, not a time. The verifier authenticates the period number inside the signature — not the moment it was made. “Period 5 is safe” assumes the honest signer moved on schedule and that period 5’s secrets were gone before the break-in; nothing on this page witnesses either. Revocation is outside the scheme too: it needs an authenticated cutoff (“accept nothing for period 7 or later”) from a source verifiers trust, and a new key. Evidence that a document existed by a given time is a different tool — a trusted timestamp, as in ', h('a', { href: 'https://systemslibrarian.github.io/crypto-lab-timestamp-chain/', target: '_blank', rel: 'noopener noreferrer' }, 'Timestamp Chain'), '.'),
     threatModel({
       attacker: `A thief with the signer’s state from period ${FUTURE_BREAK_IN}.`,
       access: 'That state and every public value.',
       trusted: 'Everything the scheme relies on, all working as designed.',
       success: 'A signature the verifier accepts for some period.',
-      notShown: 'The remedy, which lives outside the scheme: notice the break-in, revoke the public key (or publish the last honest period), and issue a new key. Until then every later period belongs to the thief as much as to the owner.',
+      notShown: 'The remedy, which lives outside the scheme: notice the break-in, publish an authenticated cutoff (revoke the public key, or name the last honest period) through a channel verifiers trust, and issue a new key. Until then every later period belongs to the thief as much as to the owner. Also not shown: trusted time — a period number says which key signed, not when.',
     }),
   );
 }

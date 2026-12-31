@@ -10,13 +10,13 @@ A signing key usually lives for years. If a thief copies it, every signature it 
 
 This lab builds Bellare and Miner's **binary certification tree** (§3.4) from real Ed25519 keys (RFC 8032, `@noble/curves`): every node is a key that certifies its two children, the leaves sign messages, and a parent's secret is erased the moment its children are certified. For decryption it runs the simple forward-secure scheme that Bellare–Miner (§3.1) and Canetti–Halevi–Katz (§3.2) both describe first — one X25519 key per period, all published — with the private keys drawn from a **forward-secure generator** (Buchmann–Dahmen–Hülsing's FsGen, after Bellare–Yee, with HMAC-SHA-256), and X25519 + HKDF-SHA-256 + AES-256-GCM per message.
 
-Every signature, verification and decryption is computed in the page. What is simulated: the thief, the operating system's swap file and the passage of time. Erasure is modelled by dropping secrets from the signer's state — JavaScript cannot guarantee bytes are wiped. **Not production software — a teaching demo.**
+Every signature, verification and decryption is computed in the page. What is simulated: the thief, the operating system's swap file and the passage of time — a period is a label the signer advances, not a time anyone witnesses. Erasure is modelled by dropping secrets from the signer's and the receiver's state — JavaScript cannot guarantee bytes are wiped. The receiver is a sequential process that holds one generator state at a time. The X25519 + HKDF + AES-256-GCM composition is this lab's own, not interoperable HPKE (RFC 9180) and not a proof of chosen-ciphertext security. **Not production software — a teaching demo.**
 
 ## Exhibits
 
 1. **The break-in timeline** — 16 periods, a break-in at the period you choose; a static Ed25519 key and the tree side by side; for every period the thief's real attempt and the real verifier's answer.
-2. **Inside the key tree** — 8 periods drawn node by node (secret held, erased, not made yet); step the periods, sign, and watch an old signature stay valid after its key is erased.
-3. **Forward-secure decryption** — eight notes encrypted to eight period keys; the generator's state chain; a break-in; which notes the thief opens, and that the honest receiver can no longer open the old ones either.
+2. **Inside the key tree** — 8 periods drawn node by node (secret held, erased, not made yet); step the periods, sign, and watch an old signature stay valid after its key is erased. The last period still signs; then retire the key: its last secret is erased and every later signature or update is refused, while signatures it already made stay valid.
+3. **Forward-secure decryption** — eight notes encrypted to eight period keys; a receiver that runs period by period, holding only its current state; a break-in; which notes the thief opens, that the receiver at the break-in cannot open the old ones either, and that nothing heals the future.
 4. **When erasure fails** — a copy of an old state in swap, a seed kept "for recovery" (the RFC 8391 §3.1.7 pattern), and certificates that do not name their position: each lets the thief backdate a signature its verifier accepts; the correct deployment refuses.
 5. **Past safe, future lost** — the negative claim: the thief's period-11 signature passes every check.
 6. **Challenge** — `def forge(oracle) -> dict:` in Python: break in, then backdate a signature.
@@ -41,7 +41,10 @@ Choose a break-in period and see which periods the thief can sign for; step the 
 - **Keeping the seed** that generated every key, for crash recovery, makes the scheme no more forward secure than a static key (exhibit 04).
 - **A verifier that does not bind the period** to the key's position lets a thief relabel today's key as yesterday's (exhibit 04).
 - **The receiver loses old mail too**: forward-secure decryption keys are gone for everyone, so mail must be read in its period (exhibit 03).
-- **The future is the thief's** until the key is revoked (exhibit 05).
+- **The future is the thief's** until the key is revoked (exhibit 05) — and revocation is outside the scheme: it needs an authenticated cutoff from a source verifiers trust, and a new key. The deterministic generator cannot heal on its own.
+- **A period is a label, not a time.** The verifier authenticates the period number, not when a signature was made; "the past is safe" assumes the signer advanced on schedule and the earlier secrets were gone before the break-in. Evidence of existence by a given time is a trusted timestamp's job — see [Timestamp Chain](https://systemslibrarian.github.io/crypto-lab-timestamp-chain/).
+- **Restarts and backups roll the key back.** A persistent, forward-only period counter and an atomic state update are deployment requirements the page does not provide; a signer restored from an earlier state signs for earlier periods again (exhibits 02 and 04).
+- **Substituted public keys.** Senders must obtain the per-period public keys authentically; forward security says nothing about keys an attacker swapped in.
 
 ## Real-World Usage
 
@@ -91,7 +94,7 @@ Everything runs on the main thread. A 16-period key is 31 Ed25519 key pairs and 
 
 ## Non-goals
 
-Canetti–Halevi–Katz binary tree encryption and any pairing-based HIBE; Bellare–Miner's main number-theoretic scheme; Itkis–Reyzin; Malkin–Micciancio–Miner composition; key-insulated and intrusion-resilient schemes; puncturable encryption; revocation; hash-based one-time signatures (see the LMS and XMSS labs); real erasure of memory.
+Canetti–Halevi–Katz binary tree encryption and any pairing-based HIBE; HPKE interoperability or a chosen-ciphertext security proof for the encryption composition; trusted time, persistent counters and atomic state storage; Bellare–Miner's main number-theoretic scheme; Itkis–Reyzin; Malkin–Micciancio–Miner composition; key-insulated and intrusion-resilient schemes; puncturable encryption; revocation; hash-based one-time signatures (see the LMS and XMSS labs); real erasure of memory.
 
 ## Further Reading
 

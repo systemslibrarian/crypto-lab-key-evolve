@@ -8,9 +8,13 @@
  *   Out_i       = HMAC-SHA-256(State_i, 0x01)
  *   State_{i+1} = HMAC-SHA-256(State_i, 0x00)
  *
- * Whoever holds State_i can compute Out_i, Out_{i+1}, … but not Out_{i−1}: going back would mean
- * inverting HMAC. (Bellare and Yee show RC4's state update is easily reversible, which is why it is
- * not forward secure.)
+ * Whoever holds State_i can compute Out_i, Out_{i+1}, … . Why not Out_{i−1}: if HMAC-SHA-256 keyed by
+ * the state is a pseudorandom function, (State_{i+1}, Out_i) is indistinguishable from random to
+ * anyone without State_i, so later states say nothing usable about earlier outputs — Bellare and
+ * Yee's forward-secure generator argument. That needs the PRF assumption AND the deletion of old
+ * states; it is more than "HMAC cannot be inverted". It protects the past only: the generator is
+ * deterministic, so a copied state yields every later output, and nothing in it heals. (Bellare and
+ * Yee show RC4's state update is easily reversible, which is why it is not forward secure.)
  */
 import { hmac } from '@noble/hashes/hmac.js';
 import { sha256 } from '@noble/hashes/sha2.js';

@@ -1,6 +1,6 @@
 import { enc, hexOf, short } from '../fs/bytes';
 import { nodeStatus } from '../fs/scenarios';
-import { keyGen, leafLabel, signNow, update, verifyBound, type Signature, type SignerState, type UpdateEvents } from '../fs/tree';
+import { keyGen, leafLabel, retire, signNow, TREE_REFUSAL, update, verifyBound, type Signature, type SignerState, type UpdateEvents } from '../fs/tree';
 import { DEFAULT_BYTES } from '../rng';
 import { checkList } from './checks';
 import { h, note, panelIntro, rawData, threatModel, verdict } from './dom';
@@ -22,7 +22,9 @@ export function renderTreePanel(root: HTMLElement): void {
   let sig: Signature | null = null;
   const next = h('button', { type: 'button', class: 'btn btn-primary', id: 'tr-next' }, 'Move to the next period');
   const signBtn = h('button', { type: 'button', class: 'btn', id: 'tr-sign' }, 'Sign the minutes now');
+  const retireBtn = h('button', { type: 'button', class: 'btn btn-ghost', id: 'tr-retire' }, 'Retire the key');
   const reset = h('button', { type: 'button', class: 'btn btn-ghost', id: 'tr-reset' }, 'Start over with a new key');
+  const signMsg = h('div', { id: 'tr-sign-msg', 'aria-live': 'polite' });
   const status = h('p', { id: 'tr-status', role: 'status', 'aria-live': 'polite' });
   const tree = h('div', { id: 'tr-tree', class: 'key-tree' });
   const sigOut = h('div', { id: 'tr-sig-out', 'aria-live': 'polite' });
@@ -47,15 +49,19 @@ export function renderTreePanel(root: HTMLElement): void {
     }
     tree.replaceChildren(...levels);
     const held = [...st.alive.keys()].sort();
-    status.replaceChildren(
+    status.dataset.retired = String(Boolean(st.retired));
+    if (st.retired) {
+      status.replaceChildren(`Retired in period ${st.period}. The signer holds 0 secrets`, h('span', { 'data-field': 'held' }, ''), `. Retiring erased ${last.erased.map(nodeName).join(', ') || 'nothing more'}. It signs nothing and has no next period; signatures it already made stay valid — retiring erases secrets, it does not revoke anything.`);
+    } else status.replaceChildren(
       `Period ${st.period} of 0–${T - 1}. The signer holds ${held.length} secret${held.length === 1 ? '' : 's'}: `,
       h('span', { 'data-field': 'held' }, held.map((w) => `${nodeName(w)} (${w.length === D ? `period ${span(w)[0]}` : `periods ${span(w).join('–')}`})`).join(', ')),
       `. ${last.erased.length ? `The last step erased ${last.erased.map(nodeName).join(', ')}` : ''}${last.created.length ? ` and created ${last.created.join(', ')}` : ''}.`,
     );
-    next.toggleAttribute('disabled', st.period >= T - 1);
-    if (st.period >= T - 1) status.append(' This is the last period: the key is used up and must be replaced.');
+    next.toggleAttribute('disabled', st.period >= T - 1 || Boolean(st.retired));
+    retireBtn.toggleAttribute('disabled', Boolean(st.retired));
+    if (st.period >= T - 1 && !st.retired) status.append(' This is the last period: the key can still sign in it, but it cannot move on. Retire it when the period ends, and replace it.');
     raw.replaceChildren(rawData('tr-raw', 'The signer’s state as data (labels only — the secrets stay in memory)', {
-      depth: D, period: st.period, root: hexOf(st.root), held, erased: [...created].filter((w) => !st.alive.has(w)).sort(),
+      depth: D, period: st.period, retired: Boolean(st.retired), root: hexOf(st.root), held, erased: [...created].filter((w) => !st.alive.has(w)).sort(),
       signature: sig ? { period: sig.period, message: MESSAGE, links: sig.kind === 'bound' ? sig.links.map((x) => ({ left: hexOf(x.left), right: hexOf(x.right), cert: hexOf(x.cert) })) : [], leafSig: hexOf(sig.leafSig) } : null,
     }));
   }
@@ -94,6 +100,7 @@ export function renderTreePanel(root: HTMLElement): void {
     created = new Set(['', ...Array.from({ length: D }, (_, l) => ['0'.repeat(l) + '0', '0'.repeat(l) + '1']).flat()]);
     last = { created: [...created].filter((w) => w !== ''), erased: Array.from({ length: D }, (_, l) => '0'.repeat(l)) };
     sig = null;
+    signMsg.replaceChildren();
     drawTree();
     drawSig();
   }
@@ -105,7 +112,22 @@ export function renderTreePanel(root: HTMLElement): void {
     drawSig();
   });
   signBtn.addEventListener('click', () => {
-    sig = signNow(st, enc(MESSAGE));
+    try {
+      sig = signNow(st, enc(MESSAGE));
+      signMsg.replaceChildren();
+    } catch (e) {
+      // Fails closed: a retired key has no leaf secret, and says so.
+      signMsg.replaceChildren(verdict('fail', `REFUSED — ${e instanceof Error ? e.message : TREE_REFUSAL.retired}`));
+      signMsg.querySelector('.verdict')?.setAttribute('data-verdict', 'retired-refused');
+      return;
+    }
+    drawTree();
+    drawSig();
+  });
+  retireBtn.addEventListener('click', () => {
+    if (st.retired) return;
+    last = { created: [], erased: retire(st) };
+    signMsg.replaceChildren();
     drawTree();
     drawSig();
   });
@@ -117,14 +139,16 @@ export function renderTreePanel(root: HTMLElement): void {
       `Bellare and Miner’s tree scheme with ${T} periods. Every node of the tree is an ordinary Ed25519 key; each node signs (certifies) the public keys of its two children; the leaves, one per period, sign messages. The public key is the root’s public key alone.`,
       'The trick is when keys are made and erased. A node’s children are made only when needed, and the moment a node has certified them its own secret is erased. So in any period the signer holds the leaf for now plus, at each level, at most one right-hand node that covers only later periods. Step through the periods and watch.',
     ),
-    h('div', { class: 'action-row' }, next, signBtn, reset),
+    h('div', { class: 'action-row' }, next, signBtn, retireBtn, reset),
     status,
+    signMsg,
     h('p', { class: 'tree-legend' }, h('span', { 'aria-hidden': 'true' }, '◆ '), 'secret held  ', h('span', { 'aria-hidden': 'true' }, '× '), 'secret erased  ', h('span', { 'aria-hidden': 'true' }, '· '), 'not made yet. The outlined nodes are the path to this period’s leaf.'),
     tree,
     sigOut,
     raw,
     note('info', 'A signature carries one link per level — the two child keys and the parent’s certificate on them — so the verifier can walk from the root to the leaf, choosing left or right by the period’s bits. Size grows with the number of levels, not the number of periods.'),
     note('caveat', 'Erasing here means dropping the secret from the signer’s state. JavaScript cannot promise the bytes are wiped from memory, and nor can most real systems without care — which is exactly where Exhibit 04 starts.'),
+    note('caveat', 'Two more things a deployment must provide and this page does not: a period counter that persists and only moves forward, and a state update that replaces the old state atomically. A signer restarted from a backup of an earlier state, or a crash that leaves both states on disk, hands the earlier periods back — the rollback that Exhibit 04’s swap copy shows.'),
     threatModel({
       attacker: 'None yet: this exhibit shows the honest signer.',
       access: '—',

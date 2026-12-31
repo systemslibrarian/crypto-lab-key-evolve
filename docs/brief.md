@@ -145,10 +145,14 @@ holds only State_i.
    real verifier's answer.
 2. **Inside the key tree.** D = 3: the tree drawn with every node's state (secret alive, erased, not
    yet created); step the period and watch what is created and erased; sign, then verify one
-   signature link by link.
+   signature link by link. *Amended 31 Dec 2026 (review KE3):* the last period still signs; an
+   explicit retirement erases every remaining secret and refuses later signing and updating.
 3. **Forward-secure decryption.** Eight X25519 keys from FsGen; ciphertexts for every period; a
    break-in at a period you choose; which ones the thief opens, and that the honest receiver can no
-   longer open the past either.
+   longer open the past either. *Amended 31 Dec 2026 (review KE1):* the receiver is a sequential
+   object that holds only its current state, opens each period's note in that period and drops the
+   old state; the run never holds State_0 or rebuilds an earlier state. The instructor's oracle
+   (State_0 from the seeded source, the chain walked with node:crypto) lives in the tests only.
 4. **When erasure fails.** Swap copy, kept seed, unbound certificate: each makes a real forgery for a
    period before the break-in that its deployment accepts; the correct scheme refuses the same move.
 5. **Past safe, future lost.** The §4.1d fixture.
@@ -159,7 +163,10 @@ pairing-based HIBE (no KAT source for this lab, and a pairing tree would be a se
 encryption exhibit uses the trivial linear-size scheme and says so); the Bellare–Miner main scheme,
 Itkis–Reyzin and other number-theoretic schemes (described, not built); MMM's unbounded composition;
 key-insulated and intrusion-resilient schemes; puncturable encryption; revocation, which is what
-actually ends the thief's future (described only); hash-based one-time signatures (see the LMS and
+actually ends the thief's future (described only — it needs an authenticated cutoff and a new key);
+trusted time (a period is a label, not a witnessed time; see crypto-lab-timestamp-chain); a
+persistent forward-only period counter and atomic state replacement (deployment requirements);
+HPKE interoperability or a chosen-ciphertext proof for the X25519/HKDF/AES-GCM composition; hash-based one-time signatures (see the LMS and
 XMSS labs); real erasure of memory (JavaScript cannot guarantee it — the lab models erasure by
 dropping references and says so).
 
@@ -177,12 +184,16 @@ dropping references and says so).
 5. Broken deployments are never the default and are marked broken.
 6. Decryption fails closed on a GCM tag mismatch; the period is bound into the AAD and the KDF.
 7. The UI draws randomness with `crypto.getRandomValues`; tests inject seeded bytes.
+8. (31 Dec 2026) The forward-secure receiver holds exactly one generator state, its current one, and
+   the decryption exhibit is computed by that object alone. A retired signer holds no secret.
 
 ## EDGE CASES (each fails closed with a named message)
 
 Period out of range; chain with too few or too many links; a cert under the wrong parent; a leaf
 signature on another period; a malformed hex string; an update past the last period (the key is
-exhausted); a ciphertext for another period; a tampered ciphertext.
+exhausted); a ciphertext for another period; a tampered ciphertext. Added 31 Dec 2026: signing,
+updating or retiring a retired key; a receiver asked to open a later period's ciphertext early, or
+an earlier one it no longer holds a state for; a receiver update past the last period.
 
 ## EXTENSION SEAMS (marked `// [extension] point`, not built)
 
@@ -223,6 +234,15 @@ shared with the lab). Test randomness: draw i is SHA-256("key-evolve test rng" �
   kept seed 1 (regenerate any past leaf and its certificates); unbound certificate 1 (sign with leaf
   b's key and claim period b − 1). The control — sign for period b itself — makes a valid signature
   and never wins.
+- **K. Sequential receiver** (added 31 Dec 2026, review KE1): State_0 = SHA-256("key-evolve receiver" ‖
+  00000000) (the seeded source's first draw), the chain walked with node:crypto's HMAC; the receiver
+  holds exactly that chain's State_i in period i and nothing else; in period 3 it refuses period 5's
+  ciphertext as not yet begun (0 keys tried) and fails on period 1's after trying 8 − 3 = 5 keys; with
+  a break-in at 3 it can open only note 3 of notes 0–3, and the thief opens notes 3–7.
+- **L. Retirement** (added 31 Dec 2026, review KE3): D = 4, at period 15 the signer holds only `1111`
+  and signs; retiring erases `1111`; at period 6 (leaf `0110`) retiring erases `0110`, `0111` and `1`
+  (Bellare–Miner's rule by hand); a retired key refuses to sign, update and retire again; a backup of
+  period 3's state, stepped to 5, signs a period-5 signature the verifier accepts (the rollback).
 
 ## MUTATIONS (each breaks the mechanism behind a verdict)
 
@@ -232,6 +252,8 @@ level; the cert omits the label; the leaf message omits the period; the thief's 
 the stolen alive keys; FsGen evolves the state with the output branch; decryption skips the AAD; the
 swap copy is not delivered; the kept-seed derivation is not the one the signer used; the unbound
 verifier checks positions; the negative-claim text removed; a check inside the fixture switched off.
+Added 31 Dec 2026 (review): the receiver never steps its state; the receiver opens a later period's
+mail early; a retired key still signs; retiring keeps its secrets; a retired key still updates.
 For the Challenge: the scorer accepts a period ≥ b; the scorer verifies under the wrong root; the
 bound verifier ignores positions; the answer's chain length is not checked; snapshots appear in
 exercises without one; the kept seed is missing; break-in drawn outside 8…15; the sign helper

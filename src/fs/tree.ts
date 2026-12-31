@@ -62,7 +62,14 @@ export interface SignerState {
   pending: Map<string, ULink>;
   /** kept-seed only: the seed every node secret is derived from — kept "for recovery". */
   readonly keptSeed?: Uint8Array;
+  /** Set by retire(): every secret erased; signing and updating are refused from then on. */
+  retired?: boolean;
 }
+
+export const TREE_REFUSAL = {
+  retired: 'The key is retired: it holds no secret, so it signs nothing and has no next period.',
+  usedUp: (last: number): string => `The key is used up: period ${last} is its last. Sign in it if you must, then retire the key.`,
+} as const;
 
 export const periods = (depth: number): number => 2 ** depth;
 export const leafLabel = (j: number, depth: number): string => j.toString(2).padStart(depth, '0');
@@ -132,7 +139,8 @@ export function keyGen(depth: number, rand: RandomBytes, deployment: Deployment 
  */
 export function update(state: SignerState, rand: RandomBytes): UpdateEvents {
   const T = periods(state.depth);
-  if (state.period >= T - 1) throw new RangeError(`The key is used up: period ${T - 1} is its last.`);
+  if (state.retired) throw new RangeError(TREE_REFUSAL.retired);
+  if (state.period >= T - 1) throw new RangeError(TREE_REFUSAL.usedUp(T - 1));
   const leaf = leafLabel(state.period, state.depth);
   const ev: UpdateEvents = { created: [], erased: [leaf] };
   state.alive.delete(leaf);
@@ -152,12 +160,29 @@ export function update(state: SignerState, rand: RandomBytes): UpdateEvents {
 
 /** Sign a message in the current period with the current leaf's secret. */
 export function signNow(state: SignerState, message: Uint8Array): Signature {
+  if (state.retired) throw new Error(TREE_REFUSAL.retired);
   const sk = state.alive.get(leafLabel(state.period, state.depth));
   if (!sk) throw new Error('The current leaf has no secret.');
   const leafSig = sign(sk, msgBytes(state.period, message));
   return state.deployment === 'unbound'
     ? { kind: 'unbound', period: state.period, links: state.uchain.map((l) => ({ ...l })), leafSig }
     : { kind: 'bound', period: state.period, links: state.chain.map((l) => ({ ...l })), leafSig };
+}
+
+/**
+ * Retire the key (review KE3): erase every secret the signer still holds — at the last period that is
+ * the final leaf; earlier, also the unexpanded right children — and refuse to sign or update from
+ * then on. Signatures made before retirement stay valid: retiring erases secrets, it does not revoke
+ * anything. Telling verifiers to stop accepting later periods needs an authenticated cutoff outside
+ * the scheme. Returns the labels it erased.
+ */
+export function retire(state: SignerState): string[] {
+  if (state.retired) throw new RangeError(TREE_REFUSAL.retired);
+  const erased = [...state.alive.keys()].sort();
+  state.alive.clear();
+  state.pending.clear();
+  state.retired = true;
+  return erased;
 }
 
 /** A deep copy of everything the signer holds: what a thief takes at a break-in, or what a swap file keeps. */

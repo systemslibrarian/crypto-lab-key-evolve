@@ -10,8 +10,8 @@ import {
   type CheckRow, type Deployment, type Signature, type SignerState,
 } from './tree';
 import { staticKey, thiefSign, type ThiefMove } from './thief';
-import { ENC_PERIODS, decryptWith, encryptTo, publicKeys, secretsFrom, type Ciphertext } from './encrypt';
-import { stateAt } from './fsprg';
+import { ENC_PERIODS, encryptTo, type Ciphertext } from './encrypt';
+import { openWithState, Receiver } from './receiver';
 import type { RandomBytes } from '../rng';
 
 export const TIMELINE_DEPTH = 4;
@@ -149,41 +149,70 @@ export interface DecryptRow {
   readonly period: number;
   readonly note: string;
   readonly ciphertext: { epk: string; ct: string };
-  /** Opened by the receiver during the period itself (before updating past it). */
+  /** What the receiver read during the period itself, holding only that period's state. */
   readonly receiverThen: string | null;
-  /** Opened by the thief with the state stolen at the break-in. */
+  /** Opened by the thief with the state copied at the break-in. */
   readonly thief: string | null;
-  /** Opened by the honest receiver after the break-in period, holding the same state. */
-  readonly receiverNow: string | null;
+  /** Whether this note had been sent by the break-in (periods 0 … breakIn). */
+  readonly sentByBreakIn: boolean;
+  /**
+   * At the break-in, the receiver tried every note recorded so far with the one state it then held.
+   * null for a note not yet sent, or one it could not open.
+   */
+  readonly receiverAtBreakIn: string | null;
+  /** Its named reason, when it could not open a note that had been sent. */
+  readonly receiverAtBreakInRefusal: string | null;
 }
 export interface DecryptRun {
   readonly breakIn: number;
   readonly publicKeys: string[];
+  /** The state the thief copied: the only state the receiver held at the break-in. */
   readonly stolenState: string;
+  /** How many secrets the receiver held at each period (always 1: one 32-byte state). */
+  readonly heldPerPeriod: number[];
   readonly rows: DecryptRow[];
 }
 export const ENC_NOTES = ['Rent paid', 'Meet at noon', 'The code is 4417', 'Draft one', 'Board minutes', 'New address', 'Payroll file', 'Final draft'];
 
+/**
+ * Run the receiver period by period. In period i a sender encrypts note i to pk_i, the thief records
+ * the ciphertext, and the receiver opens it with the state it holds in period i, then steps forward.
+ * At the break-in the thief copies that state, and the receiver tries every note sent so far with it.
+ * Nothing here holds State_0 or rebuilds an earlier state: the receiver object is the only holder.
+ */
 export async function decryptRun(breakIn: number, rand: RandomBytes): Promise<DecryptRun> {
   if (!Number.isInteger(breakIn) || breakIn < 0 || breakIn >= ENC_PERIODS) throw new RangeError(`Break-in must be a period from 0 to ${ENC_PERIODS - 1}.`);
-  const s0 = rand(32);
-  const pks = publicKeys(s0);
-  const cts: Ciphertext[] = [];
-  for (let i = 0; i < ENC_PERIODS; i++) cts.push(await encryptTo(pks, i, enc(ENC_NOTES[i]), rand));
+  const receiver = Receiver.create(rand);
+  const pks = receiver.publicKeys;
   const dec = (b: Uint8Array | null): string | null => (b ? new TextDecoder().decode(b) : null);
-  const stolen = stateAt(s0, 0, breakIn);
-  const thiefKeys = secretsFrom(stolen, breakIn);
-  const rows: DecryptRow[] = [];
+  const recorded: Ciphertext[] = [];
+  const then: (string | null)[] = [];
+  const held: number[] = [];
+  const atBreakIn: { read: string | null; refusal: string | null }[] = [];
+  let stolen: Uint8Array | null = null;
   for (let i = 0; i < ENC_PERIODS; i++) {
-    const own = secretsFrom(stateAt(s0, 0, i), i)[i]; // the receiver's own key, during period i
-    rows.push({
-      period: i, note: ENC_NOTES[i], ciphertext: { epk: hexOf(cts[i].epk), ct: hexOf(cts[i].ct) },
-      receiverThen: dec(await decryptWith(own, pks[i], cts[i])),
-      thief: dec(await decryptWith(thiefKeys[i], pks[i], cts[i])),
-      receiverNow: dec(await decryptWith(thiefKeys[i], pks[i], cts[i])),
-    });
+    const c = await encryptTo(pks, i, enc(ENC_NOTES[i]), rand);
+    recorded.push(c);
+    then.push(dec((await receiver.open(c)).plaintext));
+    held.push(receiver.held().length);
+    if (i === breakIn) {
+      stolen = receiver.expose();
+      for (const r of recorded) {
+        const o = await receiver.open(r);
+        atBreakIn.push({ read: dec(o.plaintext), refusal: o.refusal ?? null });
+      }
+    }
+    if (i < ENC_PERIODS - 1) receiver.update();
   }
-  return { breakIn, publicKeys: pks.map(hexOf), stolenState: hexOf(stolen), rows };
+  // The thief, later, with the copied state and every recorded ciphertext.
+  const thief: (string | null)[] = [];
+  for (const c of recorded) thief.push(dec((await openWithState(stolen!, breakIn, pks, c)).plaintext));
+  const rows: DecryptRow[] = recorded.map((c, i) => ({
+    period: i, note: ENC_NOTES[i], ciphertext: { epk: hexOf(c.epk), ct: hexOf(c.ct) },
+    receiverThen: then[i], thief: thief[i], sentByBreakIn: i <= breakIn,
+    receiverAtBreakIn: atBreakIn[i]?.read ?? null, receiverAtBreakInRefusal: atBreakIn[i]?.refusal ?? null,
+  }));
+  return { breakIn, publicKeys: pks.map(hexOf), stolenState: hexOf(stolen!), heldPerPeriod: held, rows };
 }
 
 export const shortHex = short;

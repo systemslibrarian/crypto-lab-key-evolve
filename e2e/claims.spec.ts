@@ -112,9 +112,41 @@ test.describe('displayed claims', () => {
       if (j < 7) await page.locator('#tr-next').click();
     }
     await expect(page.locator('#tr-next')).toBeDisabled();
-    await expect(page.locator('#tr-status')).toContainText('the key is used up');
+    await expect(page.locator('#tr-status')).toContainText('cannot move on');
     await expect(page.locator('#tr-sig-out .verdict')).toContainText('STILL VALID for period 0');
     await expect(page.locator('#tr-tree [data-status="held"]')).toHaveCount(1);
+  });
+
+  test('the key tree FAIL-CLOSED: the last period still signs; retiring erases the last leaf, refuses every later signature, and leaves earlier signatures valid', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /Inside the key tree/);
+    type Data = { period: number; retired: boolean; root: string; held: string[]; erased: string[]; signature: BoundSig & { message: string } | null };
+    for (let j = 0; j < 7; j++) await page.locator('#tr-next').click();
+    await page.locator('#tr-sign').click();
+    const last = await raw<Data>(page, 'tr-raw');
+    expect([last.period, last.retired, last.held]).toEqual([7, false, ['111']]);
+    expect(last.signature!.period).toBe(7);
+    // Re-verified outside the page: every certificate on the path 1-1-1, then the leaf, with node:crypto.
+    const sig = last.signature!;
+    let parent = last.root;
+    for (let l = 0; l < 3; l++) {
+      expect(edOk(parent, certBytes('111'.slice(0, l), sig.links[l].left, sig.links[l].right), sig.links[l].cert), `level ${l}`).toBe(true);
+      parent = sig.links[l].right;
+    }
+    expect(edOk(parent, msgBytes(7, sig.message), sig.leafSig)).toBe(true);
+    await expect(page.locator('#tr-sig-out .verdict[data-verdict="valid"]')).toContainText('VALID for period 7');
+    await page.locator('#tr-retire').click();
+    const after = await raw<Data>(page, 'tr-raw');
+    expect([after.retired, after.held]).toEqual([true, []]);
+    expect(after.erased).toContain('111');
+    await expect(page.locator('#tr-status')).toHaveAttribute('data-retired', 'true');
+    await expect(page.locator('#tr-tree [data-status="held"]')).toHaveCount(0);
+    await expect(page.locator('#tr-retire')).toBeDisabled();
+    await page.locator('#tr-sign').click();
+    await expect(page.locator('#tr-sign-msg .verdict[data-verdict="retired-refused"]')).toContainText('retired');
+    // The period-7 signature is untouched and still verifies: retiring is not revoking.
+    expect((await raw<Data>(page, 'tr-raw')).signature!.leafSig).toBe(sig.leafSig);
+    await expect(page.locator('#tr-sig-out .verdict[data-verdict="valid"]')).toBeVisible();
   });
 
   test('forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes', async ({ page }) => {
@@ -123,7 +155,7 @@ test.describe('displayed claims', () => {
     await page.locator('#dc-break').selectOption('5');
     await page.locator('#dc-run').click();
     await expect(page.locator('#dc-out .verdict[data-verdict="past-sealed-future-read"]')).toBeVisible();
-    type Data = { breakIn: number; publicKeys: string[]; stolenState: string; rows: { period: number; note: string; ciphertext: { epk: string; ct: string }; receiverThen: string | null; thief: string | null; receiverNow: string | null }[] };
+    type Data = { breakIn: number; publicKeys: string[]; stolenState: string; heldPerPeriod: number[]; rows: { period: number; note: string; ciphertext: { epk: string; ct: string }; receiverThen: string | null; thief: string | null; sentByBreakIn: boolean; receiverAtBreakIn: string | null; receiverAtBreakInRefusal: string | null }[] };
     const d = await raw<Data>(page, 'dc-raw');
     expect(d.breakIn).toBe(5);
     let state = hex(d.stolenState);
@@ -144,11 +176,17 @@ test.describe('displayed claims', () => {
       expect(pt).toBe(row.note);
       expect(row.thief).toBe(pt);
     }
+    // The sequential receiver: one state held in every period; at the break-in it had been sent
+    // notes 0 to 5 and could open only note 5 — the same as the thief, for those notes.
+    expect(d.heldPerPeriod).toEqual(Array(8).fill(1));
     for (const row of d.rows) {
       expect(row.receiverThen).toBe(row.note);
       expect(row.thief === null).toBe(row.period < 5);
-      expect(row.receiverNow).toBe(row.thief);
+      expect(row.sentByBreakIn).toBe(row.period <= 5);
+      expect(row.receiverAtBreakIn).toBe(row.period === 5 ? row.note : null);
+      if (row.period < 5) expect(row.receiverAtBreakInRefusal).toContain(`none of the 3 keys`);
     }
+    await expect(page.locator('#dc-out [data-field="no-healing"]')).toContainText('Nor does anything heal');
     // Retirement: a changed period retires the result and says so; re-selecting the same period does not.
     await page.locator('#dc-break').selectOption('5');
     await expect(page.locator('#dc-out .verdict')).toBeVisible();
