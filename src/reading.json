@@ -1,0 +1,82 @@
+[
+  {
+    "label": "The idea",
+    "citation": "Ross Anderson, “Two Remarks on Public Key Cryptology,” University of Cambridge Computer Laboratory Technical Report UCAM-CL-TR-549, 2002 (a record of talks given in 1997).",
+    "doi": "10.48456/tr-549",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "The break-in timeline: Where the idea starts: talks in 1997 proposing a signing key that is updated each epoch, with the old one destroyed, to prevent the retrospective forgery of messages signed with keys from earlier epochs. Forward-secure decryption: Records Adam Back’s 1996 suggestion that a decryption key be updated each epoch and the old one destroyed, so that a compromise does not expose traffic encrypted in earlier epochs."
+  },
+  {
+    "label": "The definition and the tree",
+    "citation": "Mihir Bellare and Sara K. Miner, “A Forward-Secure Digital Signature Scheme,” CRYPTO ’99, Lecture Notes in Computer Science, Springer, 1999, pp. 431–448.",
+    "doi": "10.1007/3-540-48405-1_28",
+    "catalogId": "EP1999-0016",
+    "checkedUtc": "2026-12-31",
+    "note": "The break-in timeline: The definition this exhibit tests: the public key stays fixed, the secret key is updated at the start of each period and the previous one deleted, so exposing the current key does not let anyone forge signatures dated in the past. Inside the key tree: The binary certification tree of Section 3.4, built here as written: each key certifies its two children, a parent’s secret is deleted once its children are certified, and the secret key and signature grow with the logarithm of the number of periods. Section 3.1’s simple scheme, one key pair per period, is the starting point. When erasure fails: Notes that a signer could backdate its own signatures simply by not deleting previous keys: forward security assumes the erasure really happens. Past safe, future lost: Forward security separates documents dated before a key exposure from those dated after it, and promises nothing about the second kind. Challenge: The scheme every game runs: the certification tree with Ed25519 at every node, grown and erased by their rules up to the break-in."
+  },
+  {
+    "label": "From any signature scheme",
+    "citation": "Hugo Krawczyk, “Simple Forward-Secure Signatures from Any Signature Scheme,” ACM CCS 2000, pp. 108–115.",
+    "doi": "10.1145/352600.352617",
+    "catalogId": "EP2001-0042",
+    "checkedUtc": "2026-12-31",
+    "note": "Inside the key tree: Forward-secure signatures from any ordinary signature scheme, where only the signer’s non-secret memory grows with the number of periods: certify the period keys, then delete the key that certified them."
+  },
+  {
+    "label": "Without a tree",
+    "citation": "Gene Itkis and Leonid Reyzin, “Forward-Secure Signatures with Optimal Signing and Verifying,” CRYPTO 2001, Lecture Notes in Computer Science, Springer, 2001, pp. 332–354.",
+    "doi": "10.1007/3-540-44647-8_20",
+    "catalogId": "EP2001-0048",
+    "checkedUtc": "2026-12-31",
+    "note": "Inside the key tree: A forward-secure scheme with no tree, whose signing and verifying cost about the same as ordinary Guillou–Quisquater signatures — described on this page, not built."
+  },
+  {
+    "label": "Composition",
+    "citation": "Tal Malkin, Daniele Micciancio and Sara Miner, “Efficient Generic Forward-Secure Signatures with an Unbounded Number of Time Periods,” EUROCRYPT 2002, Lecture Notes in Computer Science, Springer, 2002, pp. 400–417.",
+    "doi": "10.1007/3-540-46035-7_27",
+    "catalogId": "CL18847",
+    "checkedUtc": "2026-12-31",
+    "note": "Inside the key tree: Composes any signature schemes into forward-secure ones and removes the need to fix the number of periods in advance; the generic, tree-shaped descendant of the construction drawn here."
+  },
+  {
+    "label": "The signature at every node",
+    "citation": "S. Josefsson and I. Liusvaara, “Edwards-Curve Digital Signature Algorithm (EdDSA),” RFC 8032, IRTF, January 2017.",
+    "doi": "10.17487/RFC8032",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "Inside the key tree: Ed25519, the ordinary signature scheme at every node of the tree. Its Section 7.1 test vectors are the lab’s known-answer tests."
+  },
+  {
+    "label": "Forward-secure generators",
+    "citation": "Mihir Bellare and Bennet Yee, “Forward-Security in Private-Key Cryptography,” CT-RSA 2003, Lecture Notes in Computer Science, Springer, 2003, pp. 1–18.",
+    "doi": "10.1007/3-540-36563-X_1",
+    "catalogId": "EP2001-0035",
+    "checkedUtc": "2026-12-31",
+    "note": "Forward-secure decryption: Forward-secure pseudorandom generators as the central primitive: each step yields an output block and a new state, and the old state is dropped. They also show that RC4’s state update is easily reversed, so RC4 is not forward secure."
+  },
+  {
+    "label": "The generator this page runs",
+    "citation": "Johannes Buchmann, Erik Dahmen and Andreas Hülsing, “XMSS — A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions,” PQCrypto 2011, Lecture Notes in Computer Science, Springer, 2011, pp. 117–129.",
+    "doi": "10.1007/978-3-642-25405-5_8",
+    "catalogId": "CL421",
+    "checkedUtc": "2026-12-31",
+    "note": "Forward-secure decryption: Section 4.2 makes XMSS forward secure with the generator this exhibit runs, FsGen(State) = (f_State(0) ‖ f_State(1)), storing the current state instead of the seed. Here f is HMAC-SHA-256. When erasure fails: The forward-secure variant of XMSS keeps the generator’s current state in the secret key instead of the seed, which is exactly what the kept-seed deployment does not do."
+  },
+  {
+    "label": "Encryption, compressed",
+    "citation": "Ran Canetti, Shai Halevi and Jonathan Katz, “A Forward-Secure Public-Key Encryption Scheme,” EUROCRYPT 2003, Lecture Notes in Computer Science, Springer, 2003, pp. 255–271.",
+    "doi": "10.1007/3-540-39200-9_16",
+    "catalogId": "CL633",
+    "checkedUtc": "2026-12-31",
+    "note": "Forward-secure decryption: The first non-trivial forward-secure public-key encryption, from binary tree encryption under the decisional bilinear Diffie–Hellman assumption, with every parameter growing at most logarithmically. Its Section 3.2 describes the trivial scheme with one key pair per period, which is the one this exhibit runs."
+  },
+  {
+    "label": "A kept seed, specified",
+    "citation": "A. Huelsing, D. Butin, S. Gazdag, J. Rijneveld and A. Mohaisen, “XMSS: eXtended Merkle Signature Scheme,” RFC 8391, IRTF, May 2018.",
+    "doi": "10.17487/RFC8391",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "When erasure fails: Sections 3.1.7 and 4.1.11 describe key generation in which one random seed is stored as the private key and every key is recomputed from it whenever needed — the pattern of the kept-seed deployment. Challenge: Where a kept seed comes from in practice: key generation that stores one seed and recomputes every key from it."
+  }
+]

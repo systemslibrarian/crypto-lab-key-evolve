@@ -1,0 +1,190 @@
+{
+  "checkedUtc": "2026-12-31",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: each DOI resolves in OpenAlex (records below) with the cited title, year and pages; author names in the citations follow Crossref (DataCite for the Cambridge technical report, which Crossref does not hold), queried on 2026-12-31. OpenAlex lists Bennet S. Yee, Jonathan I. Katz and Johannes A. Buchmann with middle initials that Crossref does not record; the citations follow Crossref. The RFCs carry no pages. Volume numbers of the Lecture Notes in Computer Science proceedings are not cited because neither OpenAlex nor Crossref returned them. Seven of the ten are in the owner's Master Catalog with the Paper IDs given; the notes were checked against the sections named in them.",
+  "records": [
+    {
+      "doi": "10.48456/tr-549",
+      "title": "Two remarks on public key cryptology",
+      "authors": [
+        "Ross J. Anderson"
+      ],
+      "year": 2002,
+      "openalexId": "W1500493851",
+      "venue": "CL Technical Reports",
+      "pages": null,
+      "catalogId": null,
+      "catalogNote": "Not in the Master Catalog (searched by title in the owner's Drive). Read in full from the University of Cambridge technical-report PDF.",
+      "citation": "Ross Anderson, “Two Remarks on Public Key Cryptology,” University of Cambridge Computer Laboratory Technical Report UCAM-CL-TR-549, 2002 (a record of talks given in 1997).",
+      "metadataSource": "https://api.openalex.org/works/doi:10.48456/tr-549",
+      "authorsChecked": "DataCite (Crossref has no record of this DOI)",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-48405-1_28",
+      "title": "A Forward-Secure Digital Signature Scheme",
+      "authors": [
+        "Mihir Bellare",
+        "Sara Miner"
+      ],
+      "year": 1999,
+      "openalexId": "W1498063506",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "431-448",
+      "catalogId": "EP1999-0016",
+      "catalogNote": "In the Master Catalog as EP1999-0016; the library copy was read.",
+      "citation": "Mihir Bellare and Sara K. Miner, “A Forward-Secure Digital Signature Scheme,” CRYPTO ’99, Lecture Notes in Computer Science, Springer, 1999, pp. 431–448.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-48405-1_28",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1145/352600.352617",
+      "title": "Simple forward-secure signatures from any signature scheme",
+      "authors": [
+        "Hugo Krawczyk"
+      ],
+      "year": 2000,
+      "openalexId": "W2011550196",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "108-115",
+      "catalogId": "EP2001-0042",
+      "catalogNote": "In the Master Catalog as EP2001-0042; the library copy was read.",
+      "citation": "Hugo Krawczyk, “Simple Forward-Secure Signatures from Any Signature Scheme,” ACM CCS 2000, pp. 108–115.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/352600.352617",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-44647-8_20",
+      "title": "Forward-Secure Signatures with Optimal Signing and Verifying",
+      "authors": [
+        "Gene Itkis",
+        "Leonid Reyzin"
+      ],
+      "year": 2001,
+      "openalexId": "W1579435243",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "332-354",
+      "catalogId": "EP2001-0048",
+      "catalogNote": "In the Master Catalog as EP2001-0048; the library copy was read.",
+      "citation": "Gene Itkis and Leonid Reyzin, “Forward-Secure Signatures with Optimal Signing and Verifying,” CRYPTO 2001, Lecture Notes in Computer Science, Springer, 2001, pp. 332–354.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44647-8_20",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-46035-7_27",
+      "title": "Efficient Generic Forward-Secure Signatures with an Unbounded Number of Time Periods",
+      "authors": [
+        "Tal Malkin",
+        "Daniele Micciancio",
+        "Sara Miner"
+      ],
+      "year": 2002,
+      "openalexId": "W1588301088",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "400-417",
+      "catalogId": "CL18847",
+      "catalogNote": "In the Master Catalog as CL18847; the library copy was read.",
+      "citation": "Tal Malkin, Daniele Micciancio and Sara Miner, “Efficient Generic Forward-Secure Signatures with an Unbounded Number of Time Periods,” EUROCRYPT 2002, Lecture Notes in Computer Science, Springer, 2002, pp. 400–417.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46035-7_27",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/RFC8032",
+      "title": "Edwards-Curve Digital Signature Algorithm (EdDSA)",
+      "authors": [
+        "Simon Josefsson",
+        "Ilari Liusvaara"
+      ],
+      "year": 2017,
+      "openalexId": "W2507130841",
+      "venue": null,
+      "pages": null,
+      "catalogId": null,
+      "catalogNote": "A copy is in the owner's Drive ('RFC 8032 - Edwards-Curve Digital Signature Algorithm (EdDSA).pdf') without a Paper ID; the RFC Editor text was read for §7.1.",
+      "citation": "S. Josefsson and I. Liusvaara, “Edwards-Curve Digital Signature Algorithm (EdDSA),” RFC 8032, IRTF, January 2017.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/RFC8032",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-36563-X_1",
+      "title": "Forward-Security in Private-Key Cryptography",
+      "authors": [
+        "Mihir Bellare",
+        "Bennet S. Yee"
+      ],
+      "year": 2003,
+      "openalexId": "W2129876196",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "1-18",
+      "catalogId": "EP2001-0035",
+      "catalogNote": "In the Master Catalog as EP2001-0035; the library copy was read.",
+      "citation": "Mihir Bellare and Bennet Yee, “Forward-Security in Private-Key Cryptography,” CT-RSA 2003, Lecture Notes in Computer Science, Springer, 2003, pp. 1–18.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-36563-X_1",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/978-3-642-25405-5_8",
+      "title": "XMSS - A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions",
+      "authors": [
+        "Johannes A Buchmann",
+        "Erik Dahmen",
+        "Andreas Hülsing"
+      ],
+      "year": 2011,
+      "openalexId": "W1882598960",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "117-129",
+      "catalogId": "CL421",
+      "catalogNote": "In the Master Catalog as CL421; the library copy was read.",
+      "citation": "Johannes Buchmann, Erik Dahmen and Andreas Hülsing, “XMSS — A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions,” PQCrypto 2011, Lecture Notes in Computer Science, Springer, 2011, pp. 117–129.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-25405-5_8",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-39200-9_16",
+      "title": "A Forward-Secure Public-Key Encryption Scheme",
+      "authors": [
+        "Ran Canetti",
+        "Shai Halevi",
+        "Jonathan I. Katz"
+      ],
+      "year": 2003,
+      "openalexId": "W1603068992",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "255-271",
+      "catalogId": "CL633",
+      "catalogNote": "In the Master Catalog as CL633; the library copy was read.",
+      "citation": "Ran Canetti, Shai Halevi and Jonathan Katz, “A Forward-Secure Public-Key Encryption Scheme,” EUROCRYPT 2003, Lecture Notes in Computer Science, Springer, 2003, pp. 255–271.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-39200-9_16",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/RFC8391",
+      "title": "XMSS: eXtended Merkle Signature Scheme",
+      "authors": [
+        "Andreas Hülsing",
+        "Denis Butin",
+        "Stefan-Lukas Gazdag",
+        "Joost Rijneveld",
+        "Aziz Mohaisen"
+      ],
+      "year": 2018,
+      "openalexId": "W2806487405",
+      "venue": null,
+      "pages": null,
+      "catalogId": null,
+      "catalogNote": "Not in the Master Catalog under a Paper ID; sections 3.1.7, 4.1 and 4.1.11 were read from the RFC Editor text.",
+      "citation": "A. Huelsing, D. Butin, S. Gazdag, J. Rijneveld and A. Mohaisen, “XMSS: eXtended Merkle Signature Scheme,” RFC 8391, IRTF, May 2018.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/RFC8391",
+      "authorsChecked": "Crossref",
+      "checkedUtc": "2026-12-31"
+    }
+  ]
+}

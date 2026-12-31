@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <script>
+      // Dark is the only theme. Pin it before first paint, and overwrite any
+      // 'light' a visitor stored back when the header carried a theme toggle.
+      (function () {
+        try {
+          localStorage.setItem('theme', 'dark');
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Forward-secure signatures and encryption in the browser: Bellare and Miner's binary certification tree of Ed25519 keys and per-period X25519 keys from a forward-secure HMAC-SHA-256 generator, broken into at a period you choose."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Key Evolve — crypto-lab" />
+    <meta
+      property="og:description"
+      content="Break into a forward-secure signer and receiver at a period you choose: the thief signs and reads from then on, never before — unless a backup, a kept seed or an unbound certificate hands the past back."
+    />
+    <meta property="og:url" content="https://systemslibrarian.github.io/crypto-lab-key-evolve/" />
+    <meta name="twitter:card" content="summary" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%8F%B3</text></svg>"
+    />
+    <title>Key Evolve — crypto-lab</title>
+  </head>
+  <body>
+<style>
+  .cl-topbar{
+    /* The bar is always dark (#0b1512) regardless of page theme, so header
+       text must always be light. Mix each lab's --accent toward near-white so
+       the hue still tints the brand but contrast stays >=4.5:1 on the bar even
+       when a lab's accent is dark (e.g. a light-theme #1a56db). */
+    --cl-ink: color-mix(in srgb, var(--accent, #35d6bb) 60%, #eafff8);
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.7rem clamp(.9rem,3vw,2rem);
+    background:#0b1512;
+    border-bottom:1px solid color-mix(in srgb, var(--accent, #35d6bb) 22%, transparent);
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    position:sticky;top:0;z-index:1000;
+  }
+  .cl-brand{display:flex;align-items:center;gap:.8rem;text-decoration:none}
+  .cl-badge{
+    flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;
+    border:1.5px solid var(--accent, #35d6bb);border-radius:10px;
+    color:var(--cl-ink);font-weight:700;font-size:.95rem;letter-spacing:.05em;
+  }
+  .cl-brand-text{display:flex;flex-direction:column;line-height:1.15}
+  .cl-title{color:#eafff8;font-weight:700;font-size:1.05rem;letter-spacing:.12em}
+  .cl-sub{color:#5e8b80;font-size:.72rem;letter-spacing:.04em}
+  .cl-actions{display:flex;align-items:center;gap:.5rem}
+  .cl-btn{
+    display:inline-flex;align-items:center;gap:.4rem;
+    padding:.5rem .85rem;border-radius:10px;
+    /* WCAG 1.4.11. No fill, so this border is the whole control boundary, and
+       mixing the PAGE's --accent ties the ratio to each lab's palette: all 156
+       labs using this form fail, and for dark accents 3:1 is unreachable at any
+       mix percentage. --cl-ink already mixes toward the bar's near-white ink,
+       so mixing it is accent-independent. */
+    border:1px solid color-mix(in srgb, var(--cl-ink) 70%, transparent);
+    background:transparent;color:var(--cl-ink);cursor:pointer;
+    font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;text-decoration:none;transition:background .15s,border-color .15s,color .15s;
+  }
+  .cl-btn:hover{
+    background:color-mix(in srgb, var(--accent, #35d6bb) 14%, transparent);
+    border-color:var(--accent, #35d6bb);color:#eafff8;
+  }
+  .cl-btn svg{width:15px;height:15px}
+  .cl-icon{padding:.5rem .6rem;font-size:.95rem}
+  /* Skip-to-content link: first focusable element so keyboard users can bypass
+     this sticky header (WCAG 2.4.1). Hidden until focused. Fixed light-on-dark
+     pair (not --accent, which can be a dark hue on some labs) keeps contrast AA. */
+  .cl-skip-link{
+    position:absolute;left:.5rem;top:-3rem;z-index:1001;
+    padding:.55rem 1rem;border-radius:0 0 10px 10px;
+    background:#eafff8;color:#0b1512;
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    font-weight:700;font-size:.8rem;letter-spacing:.04em;text-decoration:none;
+    transition:top .15s ease;
+  }
+  .cl-skip-link:focus{top:0;outline:2px solid var(--accent,#35d6bb);outline-offset:2px;}
+  /* Dark is the only theme, so hide any in-page theme toggle a lab still
+     ships. The element stays in the DOM so the lab's theme JS keeps working. */
+  body :is(#theme-toggle,#themeToggle,.theme-toggle,.theme-toggle-btn,[data-theme-toggle]){display:none!important}
+  @media(max-width:560px){
+    .cl-sub{display:none}
+    .cl-btn span{display:none}
+    .cl-btn svg{margin:0}
+  }
+  /* cl-a11y-touch: WCAG 2.5.5 target size on touch pointers only, so the
+     bar keeps its density on desktop where a mouse is precise. */
+  @media (pointer: coarse){
+    /* Height is free -- it costs no horizontal room, so every touch target
+       gets the full 44px vertically. */
+    .cl-btn,.cl-icon{min-height:44px}
+  }
+  /* Width only where the bar can afford it. Below ~380px, three 44px-wide
+     buttons plus the brand overflow the viewport, and forcing horizontal
+     scroll would trade a 2.5.5 (AAA) gain for a 1.4.10 reflow failure.
+     The buttons stay ~31px wide there, comfortably over the 24px 2.5.8 (AA) floor. */
+  @media (pointer: coarse) and (min-width: 380px){
+    .cl-btn,.cl-icon{min-width:44px}
+  }
+</style>
+<a class="cl-skip-link" href="#app">Skip to content</a>
+<header class="cl-topbar" role="banner" aria-label="Crypto Lab">
+  <a class="cl-brand" href="https://crypto-lab.systemslibrarian.dev/">
+    <span class="cl-badge">CL</span>
+    <span class="cl-brand-text">
+      <span class="cl-title">CRYPTO LAB</span>
+      <span class="cl-sub">systemslibrarian.dev</span>
+    </span>
+  </a>
+  <nav class="cl-actions" aria-label="Crypto Lab navigation">
+    <a class="cl-btn" href="https://crypto-lab.systemslibrarian.dev/" aria-label="Crypto Lab menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </a>
+    <a class="cl-btn" href="https://github.com/systemslibrarian/crypto-lab-key-evolve" target="_blank" rel="noopener" aria-label="View this project on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 5 18.3 5.3 18.3 5.3c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </nav>
+</header>
+<script>
+  (function () {
+    // A page may have only one banner landmark. This shared site header is it;
+    // demote any banner a lab also declared on its own page header (explicit
+    // role="banner", or an implicit <header> child of <body>) so landmarks stay unique.
+    function dedupeBanner() {
+      var bar = document.querySelector('.cl-topbar');
+      if (!bar) return;
+      document.querySelectorAll('[role="banner"]').forEach(function (el) {
+        if (el !== bar) el.setAttribute('role', 'group');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('header'), function (el) {
+        if (el === bar || el.hasAttribute('role')) return;
+        // <header> only implies banner when it is NOT scoped inside sectioning content.
+        // Checking closest() catches heroes nested in #app, which body.children missed.
+        if (el.closest('main, article, aside, nav, section')) return;
+        el.setAttribute('role', 'group');
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dedupeBanner);
+    else dedupeBanner();
+  })();
+</script>
+    <div id="app" tabindex="-1">
+      <div class="cl-hero">
+        <div class="cl-hero-main">
+          <h1 class="cl-hero-title">Key Evolve</h1>
+          <p class="cl-hero-sub">Forward-secure signatures · forward-secure encryption · Bellare–Miner tree · erasure</p>
+          <p class="cl-hero-desc">
+            Keys that change every period and erase the old ones: Bellare and Miner’s tree of real Ed25519 keys
+            for signing, per-period X25519 keys from a forward-secure generator for decryption. Break in at a
+            period you choose and watch the thief sign and read from then on, never before — and find the backups,
+            kept seeds and loose certificates that hand the past back.
+          </p>
+        </div>
+        <aside class="cl-hero-why" aria-label="Why it matters">
+          <span class="cl-hero-why-label">WHY IT MATTERS</span>
+          <p class="cl-hero-why-text">
+            Signing keys live for years and get stolen. With an ordinary key, one theft makes every signature ever
+            made suspect, because the thief can backdate. Forward security keeps the past trustworthy after a
+            break-in — if, and only if, the old keys were really erased.
+          </p>
+        </aside>
+      </div>
+      <p class="challenge-callout">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </p>
+      <nav class="tabs" aria-label="Exhibits">
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="Key Evolve exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-timeline" aria-selected="true" aria-controls="panel-timeline" data-panel="timeline"><span class="exhibit-strip-num" aria-hidden="true">01</span> The break-in timeline</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-tree" aria-selected="false" aria-controls="panel-tree" data-panel="tree" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Inside the key tree</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-decrypt" aria-selected="false" aria-controls="panel-decrypt" data-panel="decrypt" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Forward-secure decryption</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-failures" aria-selected="false" aria-controls="panel-failures" data-panel="failures" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> When erasure fails</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-future" aria-selected="false" aria-controls="panel-future" data-panel="future" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> Past safe, future lost</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-challenge" aria-selected="false" aria-controls="challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</button>
+        </div>
+      </nav>
+      <main>
+        <section id="panel-timeline" class="panel" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0"></section>
+        <section id="panel-tree" class="panel" role="tabpanel" aria-labelledby="tab-tree" tabindex="0" hidden></section>
+        <section id="panel-decrypt" class="panel" role="tabpanel" aria-labelledby="tab-decrypt" tabindex="0" hidden></section>
+        <section id="panel-failures" class="panel" role="tabpanel" aria-labelledby="tab-failures" tabindex="0" hidden></section>
+        <section id="panel-future" class="panel" role="tabpanel" aria-labelledby="tab-future" tabindex="0" hidden></section>
+        <section id="challenge" class="panel" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden></section>
+        <section class="scope-note" aria-labelledby="scope-title">
+          <h2 id="scope-title">Where this lesson stops</h2>
+          <p>Not production crypto — a teaching demo. Every signature, decryption and verdict on this page is computed with real Ed25519, X25519, HMAC-SHA-256, HKDF and AES-256-GCM; nothing is simulated except the operating system’s swap file and the passage of time.</p>
+          <ul class="plain-list">
+            <li>Erasure is modelled by dropping secrets from the signer’s state. JavaScript cannot guarantee that bytes are wiped from memory.</li>
+            <li>Not built: Canetti–Halevi–Katz forward-secure encryption from binary tree encryption over a pairing-friendly curve (the decryption exhibit uses the simple scheme with one public key per period instead); Bellare–Miner’s main number-theoretic scheme; Itkis–Reyzin; Malkin–Micciancio–Miner’s unbounded composition; key-insulated schemes; puncturable encryption.</li>
+            <li>Revocation — the only thing that ends a thief’s future — is described, not run.</li>
+            <li>Hash-based one-time signatures are left to <a href="https://systemslibrarian.github.io/crypto-lab-lms-ledger/">LMS Ledger</a> and <a href="https://systemslibrarian.github.io/crypto-lab-lms-xmss/">LMS/XMSS</a>; forward secrecy in messaging to <a href="https://systemslibrarian.github.io/crypto-lab-ratchet-wire/">Ratchet Wire</a>; a forward-secure audit log to <a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">Envelope KMS</a>.</li>
+          </ul>
+        </section>
+      </main>
+
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>The idea.</strong> Ross Anderson, “Two Remarks on Public Key Cryptology,” University of Cambridge Computer Laboratory Technical Report UCAM-CL-TR-549, 2002 (a record of talks given in 1997). <a href="https://doi.org/10.48456/tr-549" target="_blank" rel="noopener noreferrer">doi:10.48456/tr-549</a>. The break-in timeline: Where the idea starts: talks in 1997 proposing a signing key that is updated each epoch, with the old one destroyed, to prevent the retrospective forgery of messages signed with keys from earlier epochs. Forward-secure decryption: Records Adam Back’s 1996 suggestion that a decryption key be updated each epoch and the old one destroyed, so that a compromise does not expose traffic encrypted in earlier epochs.</li>
+      <li><strong>The definition and the tree.</strong> Mihir Bellare and Sara K. Miner, “A Forward-Secure Digital Signature Scheme,” CRYPTO ’99, Lecture Notes in Computer Science, Springer, 1999, pp. 431–448. <a href="https://doi.org/10.1007/3-540-48405-1_28" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-48405-1_28</a>. The break-in timeline: The definition this exhibit tests: the public key stays fixed, the secret key is updated at the start of each period and the previous one deleted, so exposing the current key does not let anyone forge signatures dated in the past. Inside the key tree: The binary certification tree of Section 3.4, built here as written: each key certifies its two children, a parent’s secret is deleted once its children are certified, and the secret key and signature grow with the logarithm of the number of periods. Section 3.1’s simple scheme, one key pair per period, is the starting point. When erasure fails: Notes that a signer could backdate its own signatures simply by not deleting previous keys: forward security assumes the erasure really happens. Past safe, future lost: Forward security separates documents dated before a key exposure from those dated after it, and promises nothing about the second kind. Challenge: The scheme every game runs: the certification tree with Ed25519 at every node, grown and erased by their rules up to the break-in.</li>
+      <li><strong>From any signature scheme.</strong> Hugo Krawczyk, “Simple Forward-Secure Signatures from Any Signature Scheme,” ACM CCS 2000, pp. 108–115. <a href="https://doi.org/10.1145/352600.352617" target="_blank" rel="noopener noreferrer">doi:10.1145/352600.352617</a>. Inside the key tree: Forward-secure signatures from any ordinary signature scheme, where only the signer’s non-secret memory grows with the number of periods: certify the period keys, then delete the key that certified them.</li>
+      <li><strong>Without a tree.</strong> Gene Itkis and Leonid Reyzin, “Forward-Secure Signatures with Optimal Signing and Verifying,” CRYPTO 2001, Lecture Notes in Computer Science, Springer, 2001, pp. 332–354. <a href="https://doi.org/10.1007/3-540-44647-8_20" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44647-8_20</a>. Inside the key tree: A forward-secure scheme with no tree, whose signing and verifying cost about the same as ordinary Guillou–Quisquater signatures — described on this page, not built.</li>
+      <li><strong>Composition.</strong> Tal Malkin, Daniele Micciancio and Sara Miner, “Efficient Generic Forward-Secure Signatures with an Unbounded Number of Time Periods,” EUROCRYPT 2002, Lecture Notes in Computer Science, Springer, 2002, pp. 400–417. <a href="https://doi.org/10.1007/3-540-46035-7_27" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-46035-7_27</a>. Inside the key tree: Composes any signature schemes into forward-secure ones and removes the need to fix the number of periods in advance; the generic, tree-shaped descendant of the construction drawn here.</li>
+      <li><strong>The signature at every node.</strong> S. Josefsson and I. Liusvaara, “Edwards-Curve Digital Signature Algorithm (EdDSA),” RFC 8032, IRTF, January 2017. <a href="https://doi.org/10.17487/RFC8032" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8032</a>. Inside the key tree: Ed25519, the ordinary signature scheme at every node of the tree. Its Section 7.1 test vectors are the lab’s known-answer tests.</li>
+      <li><strong>Forward-secure generators.</strong> Mihir Bellare and Bennet Yee, “Forward-Security in Private-Key Cryptography,” CT-RSA 2003, Lecture Notes in Computer Science, Springer, 2003, pp. 1–18. <a href="https://doi.org/10.1007/3-540-36563-X_1" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-36563-X_1</a>. Forward-secure decryption: Forward-secure pseudorandom generators as the central primitive: each step yields an output block and a new state, and the old state is dropped. They also show that RC4’s state update is easily reversed, so RC4 is not forward secure.</li>
+      <li><strong>The generator this page runs.</strong> Johannes Buchmann, Erik Dahmen and Andreas Hülsing, “XMSS — A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions,” PQCrypto 2011, Lecture Notes in Computer Science, Springer, 2011, pp. 117–129. <a href="https://doi.org/10.1007/978-3-642-25405-5_8" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-25405-5_8</a>. Forward-secure decryption: Section 4.2 makes XMSS forward secure with the generator this exhibit runs, FsGen(State) = (f_State(0) ‖ f_State(1)), storing the current state instead of the seed. Here f is HMAC-SHA-256. When erasure fails: The forward-secure variant of XMSS keeps the generator’s current state in the secret key instead of the seed, which is exactly what the kept-seed deployment does not do.</li>
+      <li><strong>Encryption, compressed.</strong> Ran Canetti, Shai Halevi and Jonathan Katz, “A Forward-Secure Public-Key Encryption Scheme,” EUROCRYPT 2003, Lecture Notes in Computer Science, Springer, 2003, pp. 255–271. <a href="https://doi.org/10.1007/3-540-39200-9_16" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-39200-9_16</a>. Forward-secure decryption: The first non-trivial forward-secure public-key encryption, from binary tree encryption under the decisional bilinear Diffie–Hellman assumption, with every parameter growing at most logarithmically. Its Section 3.2 describes the trivial scheme with one key pair per period, which is the one this exhibit runs.</li>
+      <li><strong>A kept seed, specified.</strong> A. Huelsing, D. Butin, S. Gazdag, J. Rijneveld and A. Mohaisen, “XMSS: eXtended Merkle Signature Scheme,” RFC 8391, IRTF, May 2018. <a href="https://doi.org/10.17487/RFC8391" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8391</a>. When erasure fails: Sections 3.1.7 and 4.1.11 describe key generation in which one random seed is stored as the private key and every key is recomputed from it whenever needed — the pattern of the kept-seed deployment. Challenge: Where a kept seed comes from in practice: key generation that stores one seed and recomputes every key from it.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lms-ledger/">LMS Ledger</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lms-xmss/">LMS/XMSS</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ratchet-wire/">Ratchet Wire</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">Envelope KMS</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-key-lifecycle/">Key Lifecycle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/">Ed25519 Forge</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
