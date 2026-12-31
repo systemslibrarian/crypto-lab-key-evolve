@@ -150,7 +150,7 @@ export const MUTATIONS = [
     id: 'M17', what: 'KE1: the receiver never steps its state forward (it keeps State 0 for ever)',
     file: 'src/fs/receiver.ts',
     anchor: '    this.#state = next(this.#state);',
-    replace: '    this.#state = this.#state.slice();',
+    replace: '    this.#state = this.#period < 0 ? next(this.#state) : this.#state.slice();',
     owner: CLAIM('forward-secure decryption: node:crypto walks the stolen state forward'),
   },
   {
