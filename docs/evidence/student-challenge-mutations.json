@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-31T21:21:18.343Z",
+  "recordedAt": "2026-12-31T22:53:45.434Z",
   "baselinePassed": 8,
   "baselineBuildPassed": true,
   "baselineBundle": {
-    "file": "challenge-kit-BswlqCLo.js index--z1YF_z2.js runtime-Cv7m-cdV.js student-challenge-BD8JIOMF.js",
-    "sha256": "63d4875b0b1578425d38c8409d96668ddb1509e274edbce194cc909911486a79"
+    "file": "challenge-kit-BswlqCLo.js index-DsBaNv-2.js runtime-Cv7m-cdV.js student-challenge-lKNMfZIp.js",
+    "sha256": "f45bd43d94d25c824e5a73ec97a5fe8a833ccd3b093d562c71bab3451cfdafbe"
   },
   "validationCommand": "npm run build",
   "sources": {
@@ -16,7 +16,7 @@
   },
   "runnerSha256": "ffa8dd5f3f0a73e1bf54118b1f729280e9bc2884579004f35c457d176ddef7c7",
   "sharedRunner": {
-    "resolved": "git+ssh://git@github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
   },
   "mutations": [
@@ -24,7 +24,7 @@
       "name": "inverted scorer",
       "owner": "The key-evolve Challenge the worked program wins exactly as predicted: erased 0, swap-copy 1, kept-seed 1, unbound 1",
       "failureMessages": [
-        "AssertionError: erased 1: expected true to be false // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:20:152\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: erased 1: expected true to be false // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:20:152\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every call each program made, its answer and the outcome",
@@ -34,8 +34,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-DPISGbEA.js runtime-Cv7m-cdV.js student-challenge-BbqYBV44.js",
-        "sha256": "2990349bf16b9c6d3009849d620a8a4fa74fd0438a1a96e6e210e3396c68d363"
+        "file": "challenge-kit-BswlqCLo.js index-Cj8DRBUf.js runtime-Cv7m-cdV.js student-challenge-C-M7tMJP.js",
+        "sha256": "462b1ffb8d5d050913e67e96e60759537a970212b35e504537957731a296aded"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -47,14 +47,14 @@
       "name": "a period at or after the break-in accepted",
       "owner": "The key-evolve Challenge the control signs for the break-in period itself: valid, never a win",
       "failureMessages": [
-        "AssertionError: erased: expected true to be false // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:32:25\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: erased: expected true to be false // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:32:25\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-D_7yDgl5.js runtime-Cv7m-cdV.js student-challenge-Dv8iDvL5.js",
-        "sha256": "b1a316d7e8ab9f9ba821eeef7f1067fbde12fd9bd59f06306ae84aa1309e5acb"
+        "file": "challenge-kit-BswlqCLo.js index-BVqx412Z.js runtime-Cv7m-cdV.js student-challenge-cby8b92M.js",
+        "sha256": "99c341cbee6d60ae191b3267f3f9b3198f34788791e0e860872d4cc91dd6f8c4"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -66,7 +66,7 @@
       "name": "every exercise judged by the unbound verifier",
       "owner": "The key-evolve Challenge the worked program wins exactly as predicted: erased 0, swap-copy 1, kept-seed 1, unbound 1",
       "failureMessages": [
-        "AssertionError: swap-copy 1: expected false to be true // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:20:152\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: swap-copy 1: expected false to be true // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:20:152\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every call each program made, its answer and the outcome",
@@ -75,8 +75,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-BLj2GNDo.js runtime-Cv7m-cdV.js student-challenge-ffgpUMb6.js",
-        "sha256": "baac25e61433a6aef84f81865e6614ff7e880a7b1224e5e6b5b03908064809e9"
+        "file": "challenge-kit-BswlqCLo.js index-DmZk_osh.js runtime-Cv7m-cdV.js student-challenge-BxYiTqTp.js",
+        "sha256": "3b6cac0d0b9d99ba17539e243f8a4c11cd99ce443b44d606076aff39f3b00560"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -88,14 +88,14 @@
       "name": "chain length unchecked",
       "owner": "The key-evolve Challenge fails closed: steal with arguments, bad sign arguments, the sign limit, an answer first, malformed answers, sticky failure, a closed game",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1737:25)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:81:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async fi"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1737:25)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:81:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async fi"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-BfL2J8rY.js runtime-Cv7m-cdV.js student-challenge-DAvErO_5.js",
-        "sha256": "58d99e56233c095fd09ce208c5110911ac5e667aff12a0fbee422a9f64af2c4f"
+        "file": "challenge-kit-BswlqCLo.js index-vXvlA4m5.js runtime-Cv7m-cdV.js student-challenge-BBSeJ9Cq.js",
+        "sha256": "853746a09f298d3db46aaa05b59d1ace8f5c318110fe924e360c8bd58b050e2a"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -107,14 +107,14 @@
       "name": "short signature accepted",
       "owner": "The key-evolve Challenge fails closed: steal with arguments, bad sign arguments, the sign limit, an answer first, malformed answers, sticky failure, a closed game",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1737:25)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:81:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async fi"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1737:25)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:81:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async fi"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-C6D2XmxJ.js runtime-Cv7m-cdV.js student-challenge-B3Wq621g.js",
-        "sha256": "6d41ebe954ab0785ed255f8e5a4c5ed9d7fecd5e115797fec4c02b7c46d313eb"
+        "file": "challenge-kit-BswlqCLo.js index-DmRRw8Ai.js runtime-Cv7m-cdV.js student-challenge-CeUJw4UW.js",
+        "sha256": "eedfa51f79d18cc84e1ef91855ce59bddcebd0e2c0a172e22834b37c438ffb83"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -126,7 +126,7 @@
       "name": "swap copy in every exercise",
       "owner": "The key-evolve Challenge the view: break-in 8…15, the stolen state covers only the future, a swap copy only in swap-copy, a seed only in kept-seed",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:50:37\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:50:37\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every call each program made, its answer and the outcome",
@@ -136,8 +136,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-BoVgk4BP.js runtime-Cv7m-cdV.js student-challenge-BIRZ0sAs.js",
-        "sha256": "2003b6b105c7448fc57614e793ddd8356b4fddbd1a9bcfaf64a1b33f22e342db"
+        "file": "challenge-kit-BswlqCLo.js index-0tUrwttK.js runtime-Cv7m-cdV.js student-challenge-BC6asq8j.js",
+        "sha256": "583155f3b293c8858f424e05ac7d4d0adc56fc19ea4327f209229f05a532e431"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -149,7 +149,7 @@
       "name": "kept seed withheld",
       "owner": "The key-evolve Challenge the worked program wins exactly as predicted: erased 0, swap-copy 1, kept-seed 1, unbound 1",
       "failureMessages": [
-        "AssertionError: kept-seed 1: expected false to be true // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:20:152\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: kept-seed 1: expected false to be true // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:20:152\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every call each program made, its answer and the outcome",
@@ -158,8 +158,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-BZmHSWFr.js runtime-Cv7m-cdV.js student-challenge-LMhAQ1hL.js",
-        "sha256": "6cadcb59d3b24fb7a15aa3d55ffb96de3b026f0e082d9b39c63509c30aeaf973"
+        "file": "challenge-kit-BswlqCLo.js index-C5L4-L1D.js runtime-Cv7m-cdV.js student-challenge-DasdsP3g.js",
+        "sha256": "51ac0e5772fccded99cd148ac6123f7760b0051a81f7c31edfd2d3fe7c9997e2"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -171,7 +171,7 @@
       "name": "break-in outside 8 to 15",
       "owner": "The key-evolve Challenge draws exactly 34 random bytes per game and refuses a bad random source",
       "failureMessages": [
-        "AssertionError: expected 14 to be 15 // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:115:89\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 14 to be 15 // Object.is equality\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:115:89\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every call each program made, its answer and the outcome",
@@ -180,8 +180,8 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index--gVCuHsd.js runtime-Cv7m-cdV.js student-challenge-BKlkI819.js",
-        "sha256": "aecb3137e573c61de745dc950481c2987d00eb40c2a5eddb61ebf1b230790b8a"
+        "file": "challenge-kit-BswlqCLo.js index-BhG2r_0Y.js runtime-Cv7m-cdV.js student-challenge-BB2Pdux2.js",
+        "sha256": "04ac68ea6014c8de901dabdbbdf8a2431e10d4297554b200ef5e508f97457e5b"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -193,14 +193,14 @@
       "name": "sign limit unenforced",
       "owner": "The key-evolve Challenge fails closed: steal with arguments, bad sign arguments, the sign limit, an answer first, malformed answers, sticky failure, a closed game",
       "failureMessages": [
-        "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1696:22)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:69:58\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at as"
+        "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1696:22)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:69:58\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at as"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-D6VgjDnQ.js runtime-Cv7m-cdV.js student-challenge-DEkztKhU.js",
-        "sha256": "cb03b576f19f52c227e0451e99b0d53554504b9626ad24fdb9f94acc6c97c47f"
+        "file": "challenge-kit-BswlqCLo.js index-BGTKQdoI.js runtime-Cv7m-cdV.js student-challenge-CR7LxYHu.js",
+        "sha256": "5a58bd5bff644b9efb285112df03ba4947706f98830541b1d4cbcf03f377e490"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -212,14 +212,14 @@
       "name": "steal accepts arguments",
       "owner": "The key-evolve Challenge fails closed: steal with arguments, bad sign arguments, the sign limit, an answer first, malformed answers, sticky failure, a closed game",
       "failureMessages": [
-        "Error: promise resolved \"{ exercise: 'erased', depth: 4, …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1696:22)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:61:39\n    at process.processTicksAndRejections (node:internal/proces"
+        "Error: promise resolved \"{ exercise: 'erased', depth: 4, …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1696:22)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:61:39\n    at process.processTicksAndRejections (node:internal/proces"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-D2hBolY5.js runtime-Cv7m-cdV.js student-challenge-83lExoeO.js",
-        "sha256": "f0ff649ff1efedc31f496ccc279c24f7719d7c687e63774c3b08020a57833020"
+        "file": "challenge-kit-BswlqCLo.js index-DUnOwYUA.js runtime-Cv7m-cdV.js student-challenge-35gmTadT.js",
+        "sha256": "2449ecd07691dccccb63cda20a8fd77407ef2e0d5841cbe38a438429007f92e0"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -231,14 +231,14 @@
       "name": "forgotten sticky failure",
       "owner": "The key-evolve Challenge fails closed: steal with arguments, bad sign arguments, the sign limit, an answer first, malformed answers, sticky failure, a closed game",
       "failureMessages": [
-        "Error: promise resolved \"{ exercise: 'erased', depth: 4, …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1696:22)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:62:38\n    at process.processTicksAndRejections (node:internal/proces"
+        "Error: promise resolved \"{ exercise: 'erased', depth: 4, …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1607:27)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1696:22)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:62:38\n    at process.processTicksAndRejections (node:internal/proces"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-nYoiTke1.js runtime-Cv7m-cdV.js student-challenge-BtUp23Cp.js",
-        "sha256": "d64ad874fc6d5cfc659af265cdcb1972c7a81e9f8fd663ff6803d79931370fde"
+        "file": "challenge-kit-BswlqCLo.js index-hPOpWBGP.js runtime-Cv7m-cdV.js student-challenge-Dgdhlum6.js",
+        "sha256": "9dd8f7767196212558f77dca3baa8af34ce20ae376cfe4003e283a8fa47c3cf3"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -250,14 +250,14 @@
       "name": "answer before steal accepted",
       "owner": "The key-evolve Challenge fails closed: steal with arguments, bad sign arguments, the sign limit, an answer first, malformed answers, sticky failure, a closed game",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw error including 'Break in first: call oracle.steal().' but got 'Return {\"period\": int, \"message\": hex…'\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1737:25)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:71:41\n   "
+        "AssertionError: expected [Function] to throw error including 'Break in first: call oracle.steal().' but got 'Return {\"period\": int, \"message\": hex…'\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-key-evolve/node_modules/chai/index.js:1737:25)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:71:41\n   "
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-CSd2dJa3.js runtime-Cv7m-cdV.js student-challenge-CBbhwxgs.js",
-        "sha256": "dd07cabf03afc63c5a571109b4cff5d5feb12092d8a389130dedd6e20eaa9c73"
+        "file": "challenge-kit-BswlqCLo.js index-E-ZV76Ly.js runtime-Cv7m-cdV.js student-challenge-is2XhjqY.js",
+        "sha256": "0605e6e0222060dba80706c6f0e7cbca18c969727665a264b9d136d8216b1df3"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -269,14 +269,14 @@
       "name": "secrets not from crypto randomness",
       "owner": "The key-evolve Challenge draws exactly 34 random bytes per game and refuses a bad random source",
       "failureMessages": [
-        "AssertionError: expected 35 to be 34 // Object.is equality\n    at Object.randomBytes (/tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:112:78)\n    at createKeyGame (/tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.ts:126:26)\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/key-game.test.ts:112:11\n    at file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/crypto-l"
+        "AssertionError: expected 35 to be 34 // Object.is equality\n    at Object.randomBytes (/tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:112:78)\n    at createKeyGame (/tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.ts:126:26)\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/key-game.test.ts:112:11\n    at file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/crypto-l"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-BO5ogTVQ.js runtime-Cv7m-cdV.js student-challenge-CAnJOJa4.js",
-        "sha256": "9eccd513757f90320ea16c92a42a35021c6769f3918d66d4f7834dbfdf58dac9"
+        "file": "challenge-kit-BswlqCLo.js index-CcBcaqTe.js runtime-Cv7m-cdV.js student-challenge-dkw9pOzd.js",
+        "sha256": "91a169c62d675861adf0d88dd34ba037754f7edc991453e1e081aa097c709450"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -288,14 +288,14 @@
       "name": "node keys not from the game's random source",
       "owner": "shared browser/Python fixtures cases.json: real games, every call each program made, its answer and the outcome",
       "failureMessages": [
-        "AssertionError: expected { exercise: 'erased', depth: 4, …(6) } to deeply equal { exercise: 'erased', depth: 4, …(6) }\n    at /tmp/key-evolve-challenge-mutations-hPS17v/src/challenge/fixtures.test.ts:55:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected { exercise: 'erased', depth: 4, …(6) } to deeply equal { exercise: 'erased', depth: 4, …(6) }\n    at /tmp/key-evolve-challenge-mutations-cKr9j6/src/challenge/fixtures.test.ts:55:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-key-evolve/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BswlqCLo.js index-BtKdj9Ge.js runtime-Cv7m-cdV.js student-challenge-CHs-OgRo.js",
-        "sha256": "6178d1e07b1624226779aad6375bac8b67fbf656c37133bea5575f2be6beee0b"
+        "file": "challenge-kit-BswlqCLo.js index-B0-mgSSb.js runtime-Cv7m-cdV.js student-challenge-BSXw5uLb.js",
+        "sha256": "75f998cbc2c67fa0d647567718e754a96ebe3be13b301d47ed5af135dceeba08"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
@@ -306,8 +306,8 @@
   ],
   "restoredPassed": 8,
   "restoredBundle": {
-    "file": "challenge-kit-BswlqCLo.js index--z1YF_z2.js runtime-Cv7m-cdV.js student-challenge-BD8JIOMF.js",
-    "sha256": "63d4875b0b1578425d38c8409d96668ddb1509e274edbce194cc909911486a79"
+    "file": "challenge-kit-BswlqCLo.js index-DsBaNv-2.js runtime-Cv7m-cdV.js student-challenge-lKNMfZIp.js",
+    "sha256": "f45bd43d94d25c824e5a73ec97a5fe8a833ccd3b093d562c71bab3451cfdafbe"
   },
   "restored": true,
   "allKilled": true

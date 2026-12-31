@@ -1,9 +1,9 @@
 {
-  "ranAt": "2026-12-31T21:28:34.856Z",
-  "baselineBundle": "807610c11e6732c6394e186479031765",
+  "ranAt": "2026-12-31T22:53:31.170Z",
+  "baselineBundle": "c539fda093fe6ac4196d58a4a1b71793",
   "restoredBundleMatches": true,
-  "killed": 16,
-  "total": 16,
+  "killed": 21,
+  "total": 21,
   "records": [
     {
       "id": "M01",
@@ -47,7 +47,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (5.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (5.8s)"
     },
     {
       "id": "M05",
@@ -102,7 +102,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:120:3 › displayed claims › forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes (5.9s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:152:3 › displayed claims › forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes (6.0s)"
     },
     {
       "id": "M10",
@@ -113,7 +113,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:160:3 › displayed claims › when erasure fails: each deployment re-verified with node:crypto; the correct one refuses, the broken ones accept, and the page names why (824ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:198:3 › displayed claims › when erasure fails: each deployment re-verified with node:crypto; the correct one refuses, the broken ones accept, and the page names why (1.1s)"
     },
     {
       "id": "M11",
@@ -146,7 +146,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the negative claim: the thief’s period-11 signature passes every check, re-verified outside the page, and the past stays refused (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:241:3 › displayed claims › the negative claim: the thief’s period-11 signature passes every check, re-verified outside the page, and the past stays refused (5.8s)"
     },
     {
       "id": "M14",
@@ -157,7 +157,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the negative claim: the thief’s period-11 signature passes every check, re-verified outside the page, and the past stays refused (5.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:241:3 › displayed claims › the negative claim: the thief’s period-11 signature passes every check, re-verified outside the page, and the past stays refused (5.5s)"
     },
     {
       "id": "M15",
@@ -168,7 +168,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (581ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (570ms)"
     },
     {
       "id": "M16",
@@ -179,7 +179,62 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:98:3 › displayed claims › the key tree: the held secrets follow Bellare–Miner’s rule at every period, and an old signature stays valid but cannot be relabelled (675ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:98:3 › displayed claims › the key tree: the held secrets follow Bellare–Miner’s rule at every period, and an old signature stays valid but cannot be relabelled (891ms)"
+    },
+    {
+      "id": "M17",
+      "what": "KE1: the receiver never steps its state forward (it keeps State 0 for ever)",
+      "file": "src/fs/receiver.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"forward-secure decryption: node:crypto walks the stolen state forward\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:152:3 › displayed claims › forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes (5.9s)"
+    },
+    {
+      "id": "M18",
+      "what": "KE1: the receiver opens mail from a later period before that period begins",
+      "file": "src/fs/receiver.ts",
+      "owner": "npx vitest run -t \"FAIL-CLOSED: the receiver refuses mail from a later period\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "× FAIL-CLOSED: the receiver refuses mail from a later period, cannot open earlier mail with any of the keys its state produces, and cannot move past the last period 93ms"
+    },
+    {
+      "id": "M19",
+      "what": "KE3: a retired key still tries to sign (no retirement check)",
+      "file": "src/fs/tree.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the key tree FAIL-CLOSED: the last period still signs\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:120:3 › displayed claims › the key tree FAIL-CLOSED: the last period still signs; retiring erases the last leaf, refuses every later signature, and leaves earlier signatures valid (6.3s)"
+    },
+    {
+      "id": "M20",
+      "what": "KE3: retiring keeps the secrets it should erase",
+      "file": "src/fs/tree.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the key tree FAIL-CLOSED: the last period still signs\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:120:3 › displayed claims › the key tree FAIL-CLOSED: the last period still signs; retiring erases the last leaf, refuses every later signature, and leaves earlier signatures valid (1.2s)"
+    },
+    {
+      "id": "M21",
+      "what": "KE3: a retired key still moves to its next period",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"FAIL-CLOSED: a retired key refuses to sign, to update\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "× FAIL-CLOSED: a retired key refuses to sign, to update and to retire again, and a thief who copies it holds nothing 56ms"
     }
   ]
 }
