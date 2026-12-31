@@ -24,4 +24,4 @@ No change to the signature scheme could stop this: the thief's certificate chain
 
 ## Mutations
 
-MUTATION_COUNTS
+`scripts/mutate.mjs`: 16 of 16 killed (`mutations/observed.json`). `mutations/check-student-challenge.mjs`: 14 of 14 killed (`docs/evidence/student-challenge-mutations.json`).

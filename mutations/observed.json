@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-31T21:24:03.215Z",
-  "baselineBundle": "9d008837966272055e4bc20506ce94ae",
+  "ranAt": "2026-12-31T21:28:34.856Z",
+  "baselineBundle": "807610c11e6732c6394e186479031765",
   "restoredBundleMatches": true,
-  "killed": 15,
+  "killed": 16,
   "total": 16,
   "records": [
     {
@@ -14,7 +14,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > G: after five updates the signer holds exactly the secrets of 101 and 11"
+      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > G: after five updates the signer holds exactly the secrets of 101 and 11, and node 10's certificate is the "
     },
     {
       "id": "M02",
@@ -53,12 +53,12 @@
       "id": "M05",
       "what": "certificates omit the node’s name",
       "file": "src/fs/tree.ts",
-      "owner": "npx vitest run -t \"F: depth 3 from the test randomness: the root public key and the root certificate\"",
+      "owner": "npx vitest run -t \"G: after five updates the signer holds exactly the secrets of 101 and 11\"",
       "ownerPassedUnmutated": true,
       "bundleHashChanged": true,
-      "ownerFailedMutated": false,
-      "result": "SURVIVED",
-      "evidence": ""
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > G: after five updates the signer holds exactly the secrets of 101 and 11, and node 10's certificate is the "
     },
     {
       "id": "M06",
@@ -102,7 +102,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:120:3 › displayed claims › forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:120:3 › displayed claims › forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes (5.9s)"
     },
     {
       "id": "M10",
@@ -113,7 +113,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:160:3 › displayed claims › when erasure fails: each deployment re-verified with node:crypto; the correct one refuses, the broken ones accept, and the page names why (992ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:160:3 › displayed claims › when erasure fails: each deployment re-verified with node:crypto; the correct one refuses, the broken ones accept, and the page names why (824ms)"
     },
     {
       "id": "M11",
@@ -168,7 +168,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (596ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (581ms)"
     },
     {
       "id": "M16",
@@ -179,7 +179,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:98:3 › displayed claims › the key tree: the held secrets follow Bellare–Miner’s rule at every period, and an old signature stays valid but cannot be relabelled (719ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:98:3 › displayed claims › the key tree: the held secrets follow Bellare–Miner’s rule at every period, and an old signature stays valid but cannot be relabelled (675ms)"
     }
   ]
 }
