@@ -1,0 +1,185 @@
+{
+  "ranAt": "2026-12-31T21:24:03.215Z",
+  "baselineBundle": "9d008837966272055e4bc20506ce94ae",
+  "restoredBundleMatches": true,
+  "killed": 15,
+  "total": 16,
+  "records": [
+    {
+      "id": "M01",
+      "what": "the update keeps the leaf secret it should erase",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"G: after five updates the signer holds exactly the secrets of 101 and 11\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > G: after five updates the signer holds exactly the secrets of 101 and 11"
+    },
+    {
+      "id": "M02",
+      "what": "expanding a node keeps the parent secret after certifying its children",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"every signature over 16 periods verifies, also under node:crypto, and the secrets held cover only the future\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > every signature over 16 periods verifies, also under node:crypto, and the secrets held cover only the futur"
+    },
+    {
+      "id": "M03",
+      "what": "the update climbs to the wrong node (the first left turn, not the last)",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"every signature over 16 periods verifies, also under node:crypto, and the secrets held cover only the future\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > every signature over 16 periods verifies, also under node:crypto, and the secrets held cover only the futur"
+    },
+    {
+      "id": "M04",
+      "what": "the verifier ignores the period’s bit at the root (shown on the page)",
+      "file": "src/fs/tree.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the timeline: every signature re-verified with node:crypto\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (5.5s)"
+    },
+    {
+      "id": "M05",
+      "what": "certificates omit the node’s name",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"F: depth 3 from the test randomness: the root public key and the root certificate\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": false,
+      "result": "SURVIVED",
+      "evidence": ""
+    },
+    {
+      "id": "M06",
+      "what": "the leaf signs the message without its period",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"H: the period-5 signature on \\\"hello\\\"\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The Bellare–Miner certification tree (brief acceptance values F–H, computed by a separate Python script) > H: the period-5 signature on \"hello\" — leaf signature, verifies as period 5, refused as period 4, 452 bytes"
+    },
+    {
+      "id": "M07",
+      "what": "the thief only uses the stolen leaf, never the stolen right children",
+      "file": "src/fs/thief.ts",
+      "owner": "npx vitest run -t \"honest tree, break-in at 6 of 16\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The thief > honest tree, break-in at 6 of 16: derives valid signatures for 6…15 and every attempt at 0…5 is refused"
+    },
+    {
+      "id": "M08",
+      "what": "the generator steps its state with the output branch",
+      "file": "src/fs/fsprg.ts",
+      "owner": "npx vitest run -t \"I: FsGen with HMAC-SHA-256\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > Forward-secure generator and decryption (acceptance value I) > I: FsGen with HMAC-SHA-256 — Out_0, Out_7, pk_0, pk_7 and State_3 as the brief's Python computed them"
+    },
+    {
+      "id": "M09",
+      "what": "decryption drops the period from the AAD (shown on the page)",
+      "file": "src/fs/encrypt.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"forward-secure decryption: node:crypto walks the stolen state forward\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:120:3 › displayed claims › forward-secure decryption: node:crypto walks the stolen state forward, rebuilds the published keys and opens exactly the later notes (5.7s)"
+    },
+    {
+      "id": "M10",
+      "what": "the swap copy never reaches the thief (shown on the page)",
+      "file": "src/fs/scenarios.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"when erasure fails: each deployment re-verified with node:crypto\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:160:3 › displayed claims › when erasure fails: each deployment re-verified with node:crypto; the correct one refuses, the broken ones accept, and the page names why (992ms)"
+    },
+    {
+      "id": "M11",
+      "what": "the thief rebuilds the leaf from the kept seed under the wrong name",
+      "file": "src/fs/thief.ts",
+      "owner": "npx vitest run -t \"the kept seed rebuilds the owner\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The thief > the kept seed rebuilds the owner's own path for every period: the signature equals the owner's, byte for byte"
+    },
+    {
+      "id": "M12",
+      "what": "the unbound deployment certifies the left child with the bound encoding",
+      "file": "src/fs/tree.ts",
+      "owner": "npx vitest run -t \"unbound certificates: the relabelled signature passes\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fs/fs.test.ts > The thief > unbound certificates: the relabelled signature passes the deployment's verifier and fails a bound one"
+    },
+    {
+      "id": "M13",
+      "what": "the negative-claim text removed from the fixture",
+      "file": "src/ui/futurePanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: the thief\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the negative claim: the thief’s period-11 signature passes every check, re-verified outside the page, and the past stays refused (5.7s)"
+    },
+    {
+      "id": "M14",
+      "what": "a certificate check inside the fixture switched off",
+      "file": "src/fs/tree.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: the thief\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the negative claim: the thief’s period-11 signature passes every check, re-verified outside the page, and the past stays refused (5.5s)"
+    },
+    {
+      "id": "M15",
+      "what": "the static key’s thief signs a different period than it claims (shown on the page)",
+      "file": "src/fs/scenarios.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the timeline: every signature re-verified with node:crypto\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:65:3 › displayed claims › the timeline: every signature re-verified with node:crypto — the static key forged everywhere, the tree exactly from the break-in on (596ms)"
+    },
+    {
+      "id": "M16",
+      "what": "the tree exhibit shows the state one update stale (shown on the page)",
+      "file": "src/ui/treePanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the key tree: the held secrets follow\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:98:3 › displayed claims › the key tree: the held secrets follow Bellare–Miner’s rule at every period, and an old signature stays valid but cannot be relabelled (719ms)"
+    }
+  ]
+}

@@ -49,7 +49,7 @@ export function renderTreePanel(root: HTMLElement): void {
     const held = [...st.alive.keys()].sort();
     status.replaceChildren(
       `Period ${st.period} of 0–${T - 1}. The signer holds ${held.length} secret${held.length === 1 ? '' : 's'}: `,
-      h('span', { 'data-field': 'held' }, held.map((w) => `${nodeName(w)} (periods ${span(w).join('–')})`).join(', ')),
+      h('span', { 'data-field': 'held' }, held.map((w) => `${nodeName(w)} (${w.length === D ? `period ${span(w)[0]}` : `periods ${span(w).join('–')}`})`).join(', ')),
       `. ${last.erased.length ? `The last step erased ${last.erased.map(nodeName).join(', ')}` : ''}${last.created.length ? ` and created ${last.created.join(', ')}` : ''}.`,
     );
     next.toggleAttribute('disabled', st.period >= T - 1);

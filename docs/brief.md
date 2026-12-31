@@ -208,7 +208,10 @@ shared with the lab). Test randomness: draw i is SHA-256("key-evolve test rng" �
 
 - **F.** D = 3, fresh key: root pk `d136e572d76a29c7f605a5992336d7190e94ce1b6e1a275750707bca6d00cf42`;
   root cert `d10c143e…d257b60d`.
-- **G.** After five updates (period 5, leaf 101) the alive secrets are exactly those of `101` and `11`.
+- **G.** After five updates (period 5, leaf 101) the alive secrets are exactly those of `101` and `11`,
+  and node `10`'s certificate on its children is `6c575137…1d48100b` (added after the first mutation
+  run showed that the root certificate alone cannot catch a cert that omits the node's name — the
+  root's name is empty).
 - **H.** The period-5 leaf signature on "hello" is `6af43d37…db05aa08`; the signature verifies as
   period 5 and is refused as period 4; it is 452 bytes.
 - **I.** FsGen from State_0 = SHA-256("key-evolve enc seed") = `bf4ae76b…c6d4cc5b`: Out_0 =

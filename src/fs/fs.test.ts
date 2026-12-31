@@ -88,12 +88,14 @@ describe('The Bellare–Miner certification tree (brief acceptance values F–H,
     expect(hexOf(st.root)).toBe('d136e572d76a29c7f605a5992336d7190e94ce1b6e1a275750707bca6d00cf42');
     expect(hexOf(st.chain[0].cert)).toBe('d10c143ef69dc61d9001a6a0ba2b9edf296d438e8961bdc0e3aa4155bdd6b4e2a66f6321e4f670101887b3c394c638fa21b8993f0a929ff7c5824b11d257b60d');
   });
-  it('G: after five updates the signer holds exactly the secrets of 101 and 11', () => {
+  it('G: after five updates the signer holds exactly the secrets of 101 and 11, and node 10\'s certificate is the brief\'s', () => {
     const rand = seededBytes();
     const st = keyGen(3, rand);
     for (let i = 0; i < 5; i++) update(st, rand);
     expect(st.period).toBe(5);
     expect([...st.alive.keys()].sort()).toEqual(['101', '11']);
+    // A certificate below the root, where the node's name is not empty: node 10's on its children.
+    expect(hexOf(st.chain[2].cert)).toBe('6c575137309790e71e393ff952044de1110e6de70bd8c89e324c26422551902989f19040c4091bda91476b4eb942d4652c0e69c38d084c8331ccf5361d48100b');
   });
   it('H: the period-5 signature on "hello" — leaf signature, verifies as period 5, refused as period 4, 452 bytes', () => {
     const rand = seededBytes();

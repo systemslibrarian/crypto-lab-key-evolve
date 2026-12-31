@@ -66,7 +66,7 @@ export const MUTATIONS = [
     file: 'src/fs/tree.ts',
     anchor: 'concat(enc(CERT_LABEL), Uint8Array.of(0, w.length), enc(w), left, right)',
     replace: 'concat(enc(CERT_LABEL), Uint8Array.of(0, w.length), left, right)',
-    owner: UNIT('F: depth 3 from the test randomness: the root public key and the root certificate'),
+    owner: UNIT('G: after five updates the signer holds exactly the secrets of 101 and 11'),
   },
   {
     id: 'M06', what: 'the leaf signs the message without its period',
